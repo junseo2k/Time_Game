@@ -87,6 +87,13 @@ public sealed class ServantDuel
         return true;
     }
 
+    public void DebugDefeat()
+    {
+        if (IsOver) return;
+        FlowingHp = DryHp = 0;
+        Outcome = DuelOutcome.Victory;
+    }
+
     // 시종 차례. dryTargetRoll(0~1)이 흐르는 시종을 노릴 확률보다 작으면 마른 시종은 흐르는 시종을 노린다
     public void ServantsTurn(float dryTargetRoll)
     {

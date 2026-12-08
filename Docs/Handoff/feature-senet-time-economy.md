@@ -20,3 +20,24 @@
 ### 바꾼 파일
 - 새 파일: `Assets/Scripts/Progression/TimeWallet.cs`, `Assets/Scripts/Combat/ServantDuel.cs`, `Assets/Scripts/UI/ServantDuelUI.cs`, `Assets/Scripts/Editor/SenetFlowDebugMenu.cs`, `Assets/Tests/Editor/ServantDuelTests.cs`, `Assets/Data/Progression/SenetBoard_Ch1_19.asset`, `Docs/Design/SenetBoardBossDesign.md`, `Docs/QA/2026-12-08_senet_time_economy.md`
 - 수정: `Assets/Scripts/Data/CombatBalance.cs`, `Assets/Scripts/Data/SenetBoardDefinition.cs`, `Assets/Scripts/Progression/SenetBoard.cs`, `Assets/Scripts/Progression/RunState.cs`, `Assets/Scripts/Core/GameFlow.cs`, `Assets/Scripts/UI/SenetBoardUI.cs`, `Assets/Tests/Editor/SenetBoardTests.cs`, `Assets/Scenes/VerticalSlice.unity`, `Docs/Design/MainStory.md`, `Docs/Design/SenetBoardPivot_Handoff.md`, `Docs/Bosses/01_Branching.md`
+
+## 2026-12-08 (2) · Claude Code
+
+### 한 일
+- 실시간 전투 코드 삭제(Player·Enemy 폴더, 역행·회복 샘·방 구성·상점 통로·HUD·성장·태양핵 등)와 관련 테스트 삭제. 씬의 빈 스크립트 정리.
+- 일반몹 턴제(`MobDuel`): ServantDuel 구조에 몹 수치만(`CombatBalance.mobDuel`, 체력 6·공격 2), 턴당 1분, 시간 0·패배 = 게임 오버, 승리 보상 미정. 19시 결전은 턴당 시간 안 줄어듦.
+- 전투 칸 진입 연출: pixelfx `impacts/sword-clash` → `Resources/Art/FX/fx_sword_clash`.
+- 전투 화면: 주인공 idle(동쪽)과 파수꾼(서쪽) 마주 봄. 19시 결전에 주인공 + 시종 idle 2(물빛·마른빛).
+- 접근 판: 막대기 PixelLab 2회(나무·칠한 면, 회전 8장), 던지기 → 결과 → 칸마다 달리기 애니.
+- 시작 특성 화면은 시간 하나만. 게임 오버 화면(`ResultUI`).
+- 문서: AGENTS.md 조작·태양핵 줄 삭제, `SolarCoreSpec.md`·`SolarCoreTestGuide.md` 삭제.
+
+### 남은 일
+- `verify.ps1` 종료 코드 0 확인(에디터 열림 → 3). MCP EditMode 44/44 통과.
+- 1920×1080 캡처. 파수꾼 idle 애니. 승리 보상 아이템. 20시 이후 관문(지금은 일반몹 결전으로 대신함).
+- 기획 문서 본문(GameDesign·VerticalSliceA·CombatDecisions)의 실시간 전투 서술은 그대로임.
+
+### 바꾼 파일
+- 새 파일: `Assets/Scripts/Combat/MobDuel.cs`, `Assets/Scripts/UI/MobDuelUI.cs`, `Assets/Scripts/UI/OnGuiArt.cs`, `Assets/Scripts/Editor/MissingScriptCleaner.cs`, `Assets/Tests/Editor/MobDuelTests.cs`, `Assets/Resources/Art/FX/fx_sword_clash.*`, `Assets/Resources/Art/obj_senet_stick_*.png`, `ArtSource/PixelFX/impacts/sword-clash.js`, `ArtSource/PixelLab/Senet_Sticks/`, `Docs/QA/2026-12-08_turn_based_combat.md`
+- 수정: `GameFlow.cs`, `ServantDuel.cs`, `CombatBalance.cs`, `SenetBoard.cs`, `RunState.cs`, `SoundPlayer.cs`, `FxPlayer.cs`, `ServantDuelUI.cs`, `SenetBoardUI.cs`, `FlowDebugUI.cs`, `ResultUI.cs`, `ChapterDialogue.cs`, `GameUI.cs`, `UIWiring.cs`, `SceneWiring.cs`, `SenetFlowDebugMenu.cs`, `ClockTests.cs`, `SenetBoardTests.cs`, `VerticalSlice.unity`, `AGENTS.md`
+- 삭제: 실시간 전투 스크립트·테스트(위 "한 일"), `Docs/Design/SolarCoreSpec.md`, `Docs/Test/SolarCoreTestGuide.md`

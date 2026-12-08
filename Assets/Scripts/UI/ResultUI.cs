@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// 시험판 클리어 결과 화면: 도달 시각, 며칠째, 플레이 시간 + 영구 성장으로 / 종료. 규칙: Docs/Art/ArtSpecification.md 2-3
+// 시험판 클리어·게임 오버 화면: 도달 시각, 며칠째, 플레이 시간 + 다시 시작 / 종료. 규칙: Docs/Art/ArtSpecification.md 2-3
 public class ResultUI : MonoBehaviour
 {
     [Header("화면 요소 (생성 시 자동 연결)")]
@@ -22,7 +22,7 @@ public class ResultUI : MonoBehaviour
     {
         flow = FindAnyObjectByType<GameFlow>();
         EnsureBuilt();
-        growthButton.onClick.AddListener(ToGrowth);
+        growthButton.onClick.AddListener(Restart);
         quitButton.onClick.AddListener(Quit);
         content.gameObject.SetActive(false);
     }
@@ -46,8 +46,7 @@ public class ResultUI : MonoBehaviour
         detail.name = "Detail";
         GameUI.Place(detail.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(1200f, 120f));
 
-        // 시험판 A: 클리어 → 영구 성장 → 다음 순환 (CombatDecisions 12장)
-        growthButton = GameUI.MakeButton(content, "영구 성장으로", new Vector2(-200f, -160f), new Vector2(340f, 90f));
+        growthButton = GameUI.MakeButton(content, "다시 시작", new Vector2(-200f, -160f), new Vector2(340f, 90f));
         quitButton = GameUI.MakeButton(content, "종료", new Vector2(200f, -160f), new Vector2(340f, 90f));
     }
 
@@ -61,9 +60,9 @@ public class ResultUI : MonoBehaviour
             runStartTime = Time.time;
         }
 
-        bool cleared = flow.State == GameState.Cleared;
-        if (cleared && !shown) Show();
-        if (!cleared && shown)
+        bool ended = flow.State == GameState.Cleared || flow.State == GameState.Dead;
+        if (ended && !shown) Show();
+        if (!ended && shown)
         {
             shown = false;
             content.gameObject.SetActive(false);
@@ -74,13 +73,18 @@ public class ResultUI : MonoBehaviour
     {
         shown = true;
         int seconds = Mathf.FloorToInt(Time.time - runStartTime);
-        title.text = $"{flow.TimeText} 도달";
+        bool dead = flow.State == GameState.Dead;
+        title.text = dead ? "게임 오버" : $"{flow.TimeText} 도달";
+        var subtitle = content.Find("Subtitle")?.GetComponent<TextMeshProUGUI>();
+        if (subtitle) subtitle.text = dead ? "시간이 다 흘렀다" : "시험판 클리어";
+        var label = growthButton.GetComponentInChildren<TextMeshProUGUI>();
+        if (label) label.text = "다시 시작";
         detail.text = $"{flow.Persistent.day}일째\n플레이 시간 {seconds / 60:00}:{seconds % 60:00}";
         content.gameObject.SetActive(true);
         if (EventSystem.current) EventSystem.current.SetSelectedGameObject(growthButton.gameObject);
     }
 
-    void ToGrowth() => flow.OpenGrowth();
+    void Restart() => flow.StartNextCycle();
 
     void Quit()
     {

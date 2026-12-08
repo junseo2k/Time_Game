@@ -10,10 +10,8 @@ using UnityEngine.InputSystem;
 public sealed class ChapterDialogue : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] float secondsPerLine = 3f;
-    [SerializeField] UnityEvent<Vector3> rebirthEffect = new();
     [SerializeField] UnityEvent bossThresholdReached = new();
     [SerializeField] UnityEvent clockTurned = new();
-    [SerializeField] UnityEvent<Vector3, Vector3> powerRecovered = new();
 
     public static bool IsShowing { get; private set; }
     static readonly HashSet<ChapterScene> seen = new();
@@ -45,7 +43,6 @@ public sealed class ChapterDialogue : MonoBehaviour
     TextMeshProUGUI speakerText, lineText;
     Coroutine playback;
     Action completion;
-    Vector3? defeatedBossPosition;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetSeenScenes() { seen.Clear(); IsShowing = false; }
@@ -62,7 +59,6 @@ public sealed class ChapterDialogue : MonoBehaviour
     {
         flow = GetComponent<GameFlow>();
         flow.ChapterSceneRequested += Play;
-        flow.BossDefeated += CaptureDefeatedBoss;
         flow.FirstBossClockTurned += NotifyClockTurned;
         flow.RunReset += ResetScene;
     }
@@ -70,7 +66,6 @@ public sealed class ChapterDialogue : MonoBehaviour
     void OnDisable()
     {
         flow.ChapterSceneRequested -= Play;
-        flow.BossDefeated -= CaptureDefeatedBoss;
         flow.FirstBossClockTurned -= NotifyClockTurned;
         flow.RunReset -= ResetScene;
         var pending = completion;
@@ -83,13 +78,6 @@ public sealed class ChapterDialogue : MonoBehaviour
         if (canvasRoot) Destroy(canvasRoot);
     }
 
-    void CaptureDefeatedBoss()
-    {
-        var rooms = FindAnyObjectByType<RoomManager>();
-        var boss = rooms ? rooms.CurrentBoss : null;
-        defeatedBossPosition = boss ? boss.transform.position : null;
-    }
-
     void Play(ChapterScene scene, Action onComplete)
     {
         completion = onComplete;
@@ -98,22 +86,8 @@ public sealed class ChapterDialogue : MonoBehaviour
 
     IEnumerator PlayScene(ChapterScene scene)
     {
-        // The starting room can be built by RoomManager.Start after GameFlow.Start.
         yield return null;
-        var player = FindAnyObjectByType<PlayerController>();
-        switch (scene)
-        {
-            case ChapterScene.Rebirth:
-                if (player) rebirthEffect.Invoke(player.transform.position);
-                break;
-            case ChapterScene.FirstBossIntro:
-                bossThresholdReached.Invoke();
-                break;
-            case ChapterScene.FirstBossVictory:
-                if (player && defeatedBossPosition.HasValue)
-                    powerRecovered.Invoke(defeatedBossPosition.Value, player.transform.position);
-                break;
-        }
+        if (scene == ChapterScene.FirstBossIntro) bossThresholdReached.Invoke();
 
         if (completion == null) yield break;
         if (!seen.Contains(scene))

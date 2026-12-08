@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 19시 턴제 결전 임시 화면 (OnGUI). 연출·아트는 이후 단계
+// 19시 턴제 결전 임시 화면 (OnGUI). 주인공·시종 idle은 게임에서 쓰던 그림, 패턴 모션은 이후 단계
 [RequireComponent(typeof(GameFlow))]
 public sealed class ServantDuelUI : MonoBehaviour
 {
@@ -8,6 +8,17 @@ public sealed class ServantDuelUI : MonoBehaviour
     static readonly Color FlowingColor = new(0.35f, 0.62f, 0.95f);
     static readonly Color DryColor = new(0.72f, 0.60f, 0.45f);
     static readonly Color MoonColor = new(0.85f, 0.88f, 1f);
+    // 실시간 보스에서 쓰던 물빛·마른빛 (BranchingBoss)
+    static readonly Color WaterTint = new(0.52f, 0.62f, 1f);
+    static readonly Color DryTint = new(0.76f, 0.68f, 0.55f);
+    const int HeroFootY = 55;
+    const int ServantFootY = 56;
+    const float IdleFps = 8f;
+    const float StageHeight = 200f;
+
+    [SerializeField, Min(1)] int heroScale = 3;
+    [SerializeField, Min(1)] int servantScale = 3;
+    Texture2D hero, servant;
 
     GameFlow flow;
 
@@ -23,11 +34,14 @@ public sealed class ServantDuelUI : MonoBehaviour
 
         float width = Mathf.Min(760f, Screen.width - 24f);
         float x = (Screen.width - width) / 2f;
-        float y = Mathf.Max(12f, (Screen.height - 560f) / 2f);
+        float y = Mathf.Max(12f, (Screen.height - 560f - StageHeight) / 2f);
         float half = (width - 12f) / 2f;
 
         GUI.Label(new Rect(x, y, width, 24),
             $"19시의 관문   |   남은 시간 {duel.Time.Minutes} / {duel.Time.Cap}분   |   진입 {GradeText(flow.Board.Grade)}");
+
+        DrawStage(new Rect(x, y + 28, width, StageHeight), duel);
+        y += StageHeight;
 
         DrawServant(new Rect(x, y + 32, half, 150), "흐르는 시종 (이성 — 플레이어만 공격)", duel.FlowingHp, duel.FlowingMaxHp,
             FlowingColor, $"달 {duel.Moon} / {duel.MoonMax}   (다 차면 즉사기)", duel.Moon / (float)duel.MoonMax, MoonColor);
@@ -56,6 +70,25 @@ public sealed class ServantDuelUI : MonoBehaviour
             GUI.Label(new Rect(x + 10, logY + 22 + (i - first) * 20, width - 20, 20), log[i]);
 
         GUI.depth = previousDepth;
+    }
+
+    // 주인공(왼쪽, 동쪽을 봄)과 두 시종(오른쪽, 서쪽을 봄). 쓰러진 시종은 그리지 않는다
+    void DrawStage(Rect stage, ServantDuel duel)
+    {
+        hero ??= OnGuiArt.Strip("Character_idle/0_east");
+        servant ??= OnGuiArt.Strip("boss_branching_idle_w");
+        DrawColor(new Rect(stage.x, stage.yMax - 36, stage.width, 36), new Color(0.16f, 0.17f, 0.21f));
+        float groundY = stage.yMax - 22;
+        int frame = Mathf.FloorToInt(Time.unscaledTime * IdleFps);
+        if (hero)
+            OnGuiArt.DrawFrame(OnGuiArt.FeetRect(hero, new Vector2(stage.x + stage.width * 0.22f, groundY), heroScale, HeroFootY), hero, frame);
+        if (!servant) return;
+        if (duel.IsAlive(DuelTarget.Flowing))
+            OnGuiArt.DrawTinted(OnGuiArt.FeetRect(servant, new Vector2(stage.x + stage.width * 0.58f, groundY), servantScale, ServantFootY),
+                servant, frame, WaterTint);
+        if (duel.IsAlive(DuelTarget.Dry))
+            OnGuiArt.DrawTinted(OnGuiArt.FeetRect(servant, new Vector2(stage.x + stage.width * 0.82f, groundY), servantScale, ServantFootY),
+                servant, frame + 3, DryTint);
     }
 
     void DrawAttackRow(Rect row, string label, bool enabled, System.Action<DuelTarget> act)

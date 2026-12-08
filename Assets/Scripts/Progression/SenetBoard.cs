@@ -25,8 +25,6 @@ public sealed class SenetBoard
     public GateGrade Grade { get; private set; }
     public int BossIndex { get; }
     public int ShopIndex { get; }
-    // 시작 어드밴티지 '정화 효율'
-    public bool PurifyBoost { get; set; }
     public bool DryServantArrived => Turns >= stats.dryArrivalTurn;
     // 마른 시종이 접근 판에서 흡수해 간 물
     public int DryWater { get; private set; }
@@ -116,7 +114,7 @@ public sealed class SenetBoard
                 cells[Position] = SenetCell.Empty;
                 break;
             case SenetCell.Puzzle:
-                Gain(stats.puzzleTime * (PurifyBoost ? stats.purifyMultiplier : 1));
+                Gain(stats.puzzleTime);
                 cells[Position] = SenetCell.Empty;
                 break;
             case SenetCell.Dry:

@@ -45,16 +45,11 @@ public class SoundPlayer : MonoBehaviour
         bgmB = NewBgmSource();
     }
 
-    void OnEnable() => RewindSystem.FreezeStarted += PlayRewind;
-
     void OnDisable()
     {
-        RewindSystem.FreezeStarted -= PlayRewind;
         if (flow) flow.BossEntered -= SilenceBackground;
         flow = null;
     }
-
-    static void PlayRewind() => Play("sfx_rewind");
 
     void SilenceBackground()
     {
@@ -122,13 +117,13 @@ public class SoundPlayer : MonoBehaviour
 
         string want = flow.State switch
         {
-            GameState.AbilitySelect => "bgm_start",
-            GameState.Playing when !flow.IsBossStage => "bgm_ch1",
+            GameState.AdvantageSelect => "bgm_start",
+            GameState.MobIntro or GameState.MobDuel => "bgm_ch1",
             GameState.Cleared => "bgm_clear",
-            _ => null, // 사망: 페이드 아웃 후 재탄생 시 bgm_start
+            _ => null, // 게임 오버: 페이드 아웃
         };
         if (want != currentBgm) SwitchBgm(want);
-        UpdateAmbience(flow.State == GameState.Playing && !flow.IsBossStage);
+        UpdateAmbience(flow.State == GameState.MobIntro || flow.State == GameState.MobDuel);
     }
 
     // 일반 방 배경음(지하수로 동굴 울림, 2026-11-13 Sonniss). BGM과 따로 반복, 켜고 끌 때 1초 페이드

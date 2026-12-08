@@ -23,10 +23,7 @@ public static class UIWiring
         }
 
         ui.Setup();
-        ui.GetComponentInChildren<HUD>(true).EnsureBuilt();
-        ui.GetComponentInChildren<AbilitySelectUI>(true).EnsureBuilt();
         ui.GetComponentInChildren<ResultUI>(true).EnsureBuilt();
-        ui.GetComponentInChildren<RebirthOverlay>(true).EnsureBuilt();
 
         EditorSceneManager.MarkSceneDirty(ui.gameObject.scene);
         Selection.activeGameObject = ui.gameObject;

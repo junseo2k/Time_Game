@@ -13,13 +13,9 @@ public class SenetBoardTests
         try
         {
             var flow = go.AddComponent<GameFlow>();
-            flow.Run.choices.Add(null);
-            SetFlowProperty(flow, nameof(GameFlow.State), GameState.AbilitySelect);
-
             flow.Run.time = new TimeWallet(60, 5);
-            flow.SelectAbility(0);
-            Assert.That(flow.State, Is.EqualTo(GameState.AdvantageSelect));
-            flow.ChooseAdvantage(StartAdvantage.Discount);
+            SetFlowProperty(flow, nameof(GameFlow.State), GameState.AdvantageSelect);
+            flow.ChooseAdvantage(StartAdvantage.Time);
 
             Assert.That(flow.State, Is.EqualTo(GameState.BoardConfigurationError));
             Assert.That(flow.Stage, Is.Zero);
@@ -29,29 +25,55 @@ public class SenetBoardTests
     }
 
     [Test]
-    public void NormalVictoryGrantsGoldAndReturnsToTheSameCellWithoutSelection()
+    public void MobVictoryReturnsToTheSameCellWithoutTimeReward()
     {
-        var go = new GameObject("SenetNormalVictory");
+        var go = new GameObject("SenetMobVictory");
         try
         {
             var flow = go.AddComponent<GameFlow>();
-            var rewards = go.GetComponent<RunRewards>();
-            var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Combat, SenetCell.Boss });
+            var time = new TimeWallet(60, 20);
+            flow.Run.time = time;
+            var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Combat, SenetCell.Boss }, null, time);
             board.TakeTurn(1);
-            flow.Run.stage = 1;
-            SetFlowProperty(flow, nameof(GameFlow.Rewards), rewards);
             SetFlowProperty(flow, nameof(GameFlow.Board), board);
-            SetFlowProperty(flow, nameof(GameFlow.State), GameState.Playing);
+            SetFlowProperty(flow, nameof(GameFlow.State), GameState.Board);
+            typeof(GameFlow).GetMethod("BeginBoardEncounter", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(flow, null);
+            Assert.That(flow.State, Is.EqualTo(GameState.MobDuel));
+            int before = time.Minutes;
 
-            flow.ClearStage();
-            flow.ClearStage();
+            flow.DebugWinEncounter();
+            flow.DebugWinEncounter();
 
             Assert.That(flow.State, Is.EqualTo(GameState.Board));
-            Assert.That(flow.Stage, Is.EqualTo(1));
-            Assert.That(flow.Run.gold, Is.EqualTo(rewards.NormalGold));
-            Assert.That(flow.Run.offers, Is.Empty);
+            Assert.That(flow.Mob, Is.Null);
+            Assert.That(time.Minutes, Is.EqualTo(before));
             Assert.That(board.Position, Is.EqualTo(1));
             Assert.That(board.Encounter, Is.Null);
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
+
+    [Test]
+    public void WinningWithNoTimeLeftEndsTheRunOnTheBoard()
+    {
+        var go = new GameObject("SenetOutOfTime");
+        try
+        {
+            var flow = go.AddComponent<GameFlow>();
+            var time = new TimeWallet(60, 20);
+            flow.Run.time = time;
+            var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Combat, SenetCell.Boss }, null, time);
+            board.TakeTurn(1);
+            SetFlowProperty(flow, nameof(GameFlow.Board), board);
+            SetFlowProperty(flow, nameof(GameFlow.State), GameState.Board);
+            typeof(GameFlow).GetMethod("BeginBoardEncounter", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(flow, null);
+            time.Lose(time.Minutes);
+
+            flow.DebugWinEncounter();
+
+            Assert.That(flow.State, Is.EqualTo(GameState.Dead));
         }
         finally { Object.DestroyImmediate(go); }
     }
@@ -82,7 +104,6 @@ public class SenetBoardTests
 
             Assert.That(flow.State, Is.EqualTo(GameState.Board));
             Assert.That(board.Completed, Is.True);
-            Assert.That(flow.Run.offers, Is.Empty);
         }
         finally { Object.DestroyImmediate(go); }
     }
@@ -175,18 +196,16 @@ public class SenetBoardTests
         var stats = QuietStats();
         stats.shardTime = 3;
         stats.puzzleTime = 5;
-        stats.purifyMultiplier = 2;
         var time = new TimeWallet(60, 10);
         var board = NewBoard(new[] { SenetCell.Empty, SenetCell.TimeShard, SenetCell.Puzzle, SenetCell.Boss }, stats, time);
-        board.PurifyBoost = true;
 
         board.TakeTurn(1);
         Assert.That(board.LastGain, Is.EqualTo(3));
         Assert.That(board.CellAt(1), Is.EqualTo(SenetCell.Empty));
         board.TakeTurn(1);
-        Assert.That(board.LastGain, Is.EqualTo(10));
+        Assert.That(board.LastGain, Is.EqualTo(5));
         Assert.That(board.CellAt(2), Is.EqualTo(SenetCell.Empty));
-        Assert.That(time.Minutes, Is.EqualTo(10 - 2 + 3 + 10));
+        Assert.That(time.Minutes, Is.EqualTo(10 - 2 + 3 + 5));
     }
 
     [Test]
@@ -295,7 +314,7 @@ public class SenetBoardTests
     }
 
     [Test]
-    public void ShopSellsEachItemOnceForTimeWithDiscount()
+    public void ShopSellsEachItemOnceForTime()
     {
         var go = new GameObject("SenetShop");
         try
@@ -303,11 +322,10 @@ public class SenetBoardTests
             var flow = go.AddComponent<GameFlow>();
             var stats = CombatBalance.Instance.senetTime;
             flow.Run.time = new TimeWallet(60, 30);
-            flow.Run.advantage = StartAdvantage.Discount;
             SetFlowProperty(flow, nameof(GameFlow.State), GameState.BoardShop);
 
             int price = flow.BoardShopPrice(BoardShopItem.SunStrike);
-            Assert.That(price, Is.EqualTo(Mathf.CeilToInt(stats.skillBookPrice * (1f - stats.shopDiscount))));
+            Assert.That(price, Is.EqualTo(stats.skillBookPrice));
             Assert.That(flow.BuyBoardItem(BoardShopItem.SunStrike), Is.True);
             Assert.That(flow.Run.time.Minutes, Is.EqualTo(30 - price));
             Assert.That(flow.BuyBoardItem(BoardShopItem.SunStrike), Is.False);

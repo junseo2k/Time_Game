@@ -9,10 +9,6 @@ static class SenetFlowDebugMenu
 
     static GameFlow Flow => Application.isPlaying ? Object.FindAnyObjectByType<GameFlow>() : null;
 
-    static void SetState(GameFlow flow, GameState state) =>
-        typeof(GameFlow).GetProperty(nameof(GameFlow.State), BindingFlags.Instance | BindingFlags.Public)
-            .GetSetMethod(true).Invoke(flow, new object[] { state });
-
     [MenuItem(Root + "1 어드밴티지 선택 화면")]
     static void OpenAdvantage()
     {
@@ -48,6 +44,12 @@ static class SenetFlowDebugMenu
         flow.DuelAttack(flow.Duel.IsAlive(DuelTarget.Flowing) ? DuelTarget.Flowing : DuelTarget.Dry);
     }
 
+    [MenuItem(Root + "9 막대기 한 번 던지기 (연출 포함)")]
+    static void ThrowOnce() => Flow?.TakeBoardTurn();
+
+    [MenuItem(Root + "8 전투 칸까지 진행")]
+    static void AdvanceToMob() => Advance(GameState.MobIntro);
+
     // 카메라 캡처는 OnGUI를 빼므로 게임 화면 전체를 저장한다
     [MenuItem(Root + "7 화면 저장 (Docs/QA/screens)")]
     static void Capture()
@@ -71,14 +73,16 @@ static class SenetFlowDebugMenu
                 case GameState.Board:
                     if (flow.Board == null || flow.Board.Completed) return;
                     flow.TakeBoardTurn();
+                    flow.CompleteBoardMove();
                     break;
                 case GameState.BoardShop:
                     flow.ExitBoardShop();
                     break;
-                case GameState.Playing:
-                case GameState.BossIntro:
-                    SetState(flow, GameState.Playing);
-                    flow.ClearStage();
+                case GameState.MobIntro:
+                    flow.CompleteMobIntro();
+                    break;
+                case GameState.MobDuel:
+                    flow.DebugWinEncounter();
                     break;
                 default:
                     Debug.Log($"세네트 점검: {flow.State}에서 멈춤");

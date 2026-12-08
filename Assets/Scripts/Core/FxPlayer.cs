@@ -22,6 +22,14 @@ public class FxPlayer : MonoBehaviour
 
     public static bool Exists(string name) => Load(name).frames.Length > 0;
 
+    // OnGUI 화면처럼 월드 밖에서 직접 그릴 때: 프레임 순서대로, 없으면 빈 배열
+    public static Sprite[] Sheet(string name, out float fps)
+    {
+        var data = Load(name);
+        fps = data.fps;
+        return data.frames;
+    }
+
     // 없는 이펙트면 null (게임은 이펙트 없이 계속)
     public static FxPlayer Spawn(string name, Vector3 position, bool flipX = false, int sortingOrder = 50)
     {
