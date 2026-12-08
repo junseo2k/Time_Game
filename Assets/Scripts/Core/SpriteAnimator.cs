@@ -109,6 +109,7 @@ public class SpriteAnimator : MonoBehaviour
     // 지금 재생 중인 프레임 번호(0부터). 반복 상태는 한 바퀴마다 0으로 돌아간다
     public int FrameIndex { get; private set; }
     public string State => state;
+    public string Direction => direction;
 
     void Begin(string next, Mode nextMode)
     {

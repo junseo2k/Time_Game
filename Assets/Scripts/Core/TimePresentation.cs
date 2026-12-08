@@ -41,8 +41,8 @@ public class TimePresentation : MonoBehaviour
     {
         flow = GetComponent<GameFlow>();
         if (!flow) return;
-        flow.BossEntered += OnBossEntered;
-        flow.BossDefeated += OnBossDefeated;
+        flow.BossIntroPresentationRequested += OnBossEntered;
+        flow.BossVictoryPresentationRequested += OnBossDefeated;
         flow.StateChanged += OnStateChanged;
         flow.RunReset += ResetPresentation;
         RewindSystem.FreezeStarted += OnRewindStarted;
@@ -53,8 +53,8 @@ public class TimePresentation : MonoBehaviour
     {
         if (flow)
         {
-            flow.BossEntered -= OnBossEntered;
-            flow.BossDefeated -= OnBossDefeated;
+            flow.BossIntroPresentationRequested -= OnBossEntered;
+            flow.BossVictoryPresentationRequested -= OnBossDefeated;
             flow.StateChanged -= OnStateChanged;
             flow.RunReset -= ResetPresentation;
         }
@@ -63,7 +63,10 @@ public class TimePresentation : MonoBehaviour
         ResetPresentation();
         ReleaseColorEffect();
         if (flow && flow.isActiveAndEnabled && gameObject.scene.isLoaded)
+        {
+            flow.CompleteBossIntroPresentation();
             flow.CompleteBossVictory();
+        }
     }
 
     void BindView()
@@ -118,6 +121,7 @@ public class TimePresentation : MonoBehaviour
         bossColor = bossDesaturation;
         ApplyColor();
         if (introDuration > 0f) sequence = StartCoroutine(BossIntro());
+        else flow.CompleteBossIntroPresentation();
     }
 
     IEnumerator BossIntro()
@@ -135,6 +139,7 @@ public class TimePresentation : MonoBehaviour
         }
         RestoreFraming();
         sequence = null;
+        flow.CompleteBossIntroPresentation();
     }
 
     void OnBossDefeated()
@@ -151,6 +156,9 @@ public class TimePresentation : MonoBehaviour
         float turn = hud ? hud.ClockTurnDuration : 0f;
         for (float elapsed = 0f; elapsed < turn; elapsed += PresentationDelta)
             yield return null;
+
+        flow.NotifyBossClockTurned();
+        if (flow.State != GameState.BossVictory) yield break;
 
         float startColor = bossColor;
         for (float elapsed = 0f; elapsed < colorReturnDuration; elapsed += PresentationDelta)
@@ -186,7 +194,8 @@ public class TimePresentation : MonoBehaviour
 
     void OnStateChanged(GameState state)
     {
-        if (state != GameState.Playing && state != GameState.BossVictory) ResetPresentation();
+        if (state != GameState.Playing && state != GameState.BossIntro && state != GameState.BossVictory)
+            ResetPresentation();
     }
 
     void ResetPresentation()

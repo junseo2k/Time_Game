@@ -11,7 +11,7 @@ public class BranchingBoss : MonoBehaviour, IRewindable
     {
         public Vector2 center, size;
         public float angle, remaining;
-        public bool plainToDry;   // 일반 바닥이 바뀔 지형. 찍을 때 한 번 뽑아 범위 전체에 같게 적용
+        public int id;
 
         public bool Contains(Vector2 point) => remaining > 0f && InBox(point, center, size, angle);
     }
@@ -23,7 +23,7 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         public Pattern pattern;
         public float elapsed, aim;
         public int queuedPattern, branch, cueIndex;
-        public bool repeat, dashHit;
+        public bool repeat, dashHit, absorbed, filled, brokeFloor;
         public Patch proposed;
     }
 
@@ -31,7 +31,7 @@ public class BranchingBoss : MonoBehaviour, IRewindable
     {
         public AttackState main, clone;
         public float cloneLeft, slowLeft;
-        public int nextPattern, realCloneBranch;
+        public int nextPattern, realCloneBranch, moonFill;
         public uint randomState, cloneRandomState;
         public bool phase2, cloneSummoned;
         public Patch[] patches;
@@ -63,7 +63,12 @@ public class BranchingBoss : MonoBehaviour, IRewindable
     SpriteRenderer primary, secondary, fake, eye, fakeEye;
     const int DropletsPerSpray = 7;
     readonly List<Patch> patches = new();
-    readonly List<Patch> drawnPatches = new();
+    readonly List<PatchVisual> drawnPatches = new();
+    readonly List<PatchVisual> fadingPatches = new();
+    int nextPatchId;
+    Material patchMaterial;
+    MaterialPropertyBlock patchProperties;
+    ServantSlamArt slamArt;
     Transform patchRoot;
     const int PatchOrder = -8;   // 방 물길·마른 바닥(-9) 바로 위
     SpriteRenderer cloneWarning, cloneOtherPath;
@@ -106,9 +111,11 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         {
             cloneAnim.BaseName = anim.BaseName;
             cloneAnim.Fps = anim.Fps;
-            anim.SetFps("tap", TapFps);
-            cloneAnim.SetFps("tap", TapFps);
         }
+        slamArt = new ServantSlamArt(View("SlamGlint", body.sortingOrder + 2),
+            View("CloneSlamGlint", body.sortingOrder + 2), View("SlamAbsorb", body.sortingOrder - 1),
+            View("CloneSlamAbsorb", body.sortingOrder - 1), View("MoonFill", body.sortingOrder + 1),
+            View("CloneMoonFill", body.sortingOrder + 1));
         eye = View("BranchCue", body.sortingOrder + 2);
         fakeEye = View("CloneBranchCue", body.sortingOrder + 2);
         for (int i = 0; i < droplets.Length; i++)
@@ -137,8 +144,6 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         }
         state.cloneLeft -= dt;
         state.slowLeft = Mathf.Max(0f, state.slowLeft - dt);
-        // 자루 찍기로 바뀐 지형은 보스전 동안 계속 유지한다(시간 경과로 되돌리지 않음, 2026-11-29). 역행으로만 되돌아감
-        // ponytail: 찍을 때마다 패치가 쌓여 지형 조회가 패치 수만큼 걸림. 수십 개 넘게 쌓이면 칸 격자로 합치기
         if (state.phase2 && !state.cloneSummoned && state.cloneLeft <= 0f && state.main.phase == Phase.Walk)
             SummonClone();
 
@@ -174,11 +179,8 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         {
             case Phase.Walk: TickWalk(ref attack, other, clone, animator, dt); break;
             case Phase.Windup:
-                // 자루 찍기 그림은 접촉 장(인덱스 7)이 예고 끝(판정 순간)에 오도록 늦게 시작한다
-                if (attack.pattern == Pattern.StaffStrike && animator && animator.State != "tap" &&
-                    attack.elapsed >= Windup(attack.pattern) - TapContactFrame / TapFps)
-                    animator.PlayOnce("tap");
-                if (attack.elapsed >= Windup(attack.pattern)) BeginExecution(ref attack);
+                float windup = Windup(attack.pattern);
+                if (attack.elapsed >= windup) BeginExecution(ref attack);
                 break;
             case Phase.Execute: TickExecution(ref attack, animator); break;
             case Phase.Recover:
@@ -231,6 +233,12 @@ public class BranchingBoss : MonoBehaviour, IRewindable
 
     void Begin(ref AttackState attack, Pattern pattern, bool clone, SpriteAnimator animator)
     {
+        Vector2 direction = (Vector2)player.transform.position - attack.position;
+        float aim = Angle(direction);
+        Vector2 impact = Clamp(attack.position + ServantSlamArt.SouthContactOffset);
+        if (pattern == Pattern.StaffStrike && TerrainAt(impact) == 2)
+            pattern = Pattern.Crescent;
+
         attack.pattern = pattern;
         attack.queuedPattern = -1;
         attack.phase = Phase.Windup;
@@ -238,6 +246,7 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         attack.dashHit = false;
         attack.origin = attack.position;
         attack.repeat = false;
+        attack.absorbed = attack.filled = attack.brokeFloor = false;
 
         if (pattern == Pattern.Dash || pattern == Pattern.Spray)
         {
@@ -245,8 +254,7 @@ public class BranchingBoss : MonoBehaviour, IRewindable
             attack.repeat = clone ? cloneCue.Start() : cue.Start();
         }
 
-        Vector2 direction = (Vector2)player.transform.position - attack.origin;
-        attack.aim = Angle(direction);
+        attack.aim = aim;
         if (pattern == Pattern.Dash)
         {
             attack.wetEnd = Clamp(attack.origin + Direction(DashAngle(attack.aim, 0)) * B.dashLength);
@@ -256,20 +264,33 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         {
             attack.proposed = new Patch
             {
-                center = Clamp(attack.origin + Direction(attack.aim) * 1.25f),
+                center = impact,
                 size = B.staffStrikeSize,
-                remaining = 1f,   // 줄어들지 않음(지형 영구 유지). 0이면 Contains가 꺼짐
-                plainToDry = (DrawRandom(clone) & 1) == 1,
+                remaining = 1f,
+                id = ++nextPatchId,
             };
+            attack.branch = TerrainAt(impact);
         }
 
         if (animator)
         {
-            animator.Face(direction.x >= 0f ? 1 : -1);
-            animator.SetDirection(PlayerController.DirectionOf(direction));
-            animator.SetLoop("windup");
+            SetAttackPose(animator, attack.pattern, direction);
         }
         SoundPlayer.Play("sfx_acc_windup");
+    }
+
+    static void SetAttackPose(SpriteAnimator animator, Pattern pattern, Vector2 direction)
+    {
+        if (pattern == Pattern.StaffStrike)
+        {
+            animator.SetDirection("s");
+            animator.SetLoop("idle");
+            return;
+        }
+
+        animator.Face(direction.x >= 0f ? 1 : -1);
+        animator.SetDirection(PlayerController.DirectionOf(direction));
+        animator.SetLoop("windup");
     }
 
     int DrawBranch() => (int)(DrawRandom(false) & 1);
@@ -285,10 +306,18 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         return value;
     }
 
-    const float TapFps = 12f;
-    const float TapContactFrame = 7f;
+    const float SlamFps = 12f;
+    const int SlamContact = 11;
+    const int SlamAbsorbStart = 17;
+    const int SlamAbsorbFrames = 7;
+    const int SlamFrames = 21;
     static float SprayRadius => B.sprayRadiusPixels / 32f;
-    static float Windup(Pattern pattern) => pattern == Pattern.Crescent ? B.crescentWindup : B.patternWindup;
+    static float Windup(Pattern pattern) => pattern switch
+    {
+        Pattern.Crescent => B.crescentWindup,
+        Pattern.StaffStrike => SlamContact / SlamFps,
+        _ => B.patternWindup
+    };
     static float DashAngle(float aim, int branch) => aim + (branch == 0 ? 0.5f : -0.5f) * B.dashSeparation;
 
     void BeginExecution(ref AttackState attack)
@@ -307,11 +336,13 @@ public class BranchingBoss : MonoBehaviour, IRewindable
                 HitSpray(attack.origin, attack.branch);
                 break;
             case Pattern.StaffStrike:
-                // 효과는 자루가 닿는 발밑 지형으로: 물이면 wet, 아니면 dry. 캐릭터와 같은 중심(64칸), 캐릭터 아래.
-                // FX는 PPU 32 그대로라 크기 배율을 곱하지 않는다(캐릭터는 배율만큼 PPU를 올려 같은 크기)
-                FxPlayer.Spawn(TerrainAt(attack.position) == 1 ? "fx_servant19_impact_wet" : "fx_servant19_impact_dry",
-                    attack.position, false, body.sortingOrder - 1);
+                int surface = TerrainAt(attack.proposed.center);
+                if (surface == 2) break;
+                attack.absorbed = surface == 1;
+                attack.brokeFloor = surface == 0;
                 patches.Add(attack.proposed);
+                if (PlayerInBox(attack.proposed.center, attack.proposed.size, attack.proposed.angle))
+                    player.Health.TakeHit(B.staffStrikeDamage, attack.origin);
                 break;
         }
     }
@@ -344,16 +375,39 @@ public class BranchingBoss : MonoBehaviour, IRewindable
             }
         }
 
+        if (attack.pattern == Pattern.StaffStrike)
+        {
+            int extra = attack.absorbed ? SlamAbsorbFrames : 0;
+            if (attack.absorbed && !attack.filled && SlamFrame(attack.elapsed, false) >= SlamAbsorbStart)
+            {
+                attack.filled = true;
+                state.moonFill = Mathf.Min(5, state.moonFill + 1);
+            }
+            duration = (SlamFrames - SlamContact + extra) / SlamFps;
+        }
         if (attack.elapsed < duration) return;
         attack.phase = Phase.Recover;
         attack.elapsed = 0f;
-        if (animator) animator.SetLoop("idle");
+        if (!animator) return;
+        if (attack.pattern == Pattern.StaffStrike)
+        {
+            Vector2 facing = (Vector2)player.transform.position - attack.position;
+            attack.aim = Angle(facing);
+            animator.Face(facing.x >= 0f ? 1 : -1);
+            animator.SetDirection(PlayerController.DirectionOf(facing));
+        }
+        animator.SetLoop("idle");
     }
 
     bool PlayerInDash(Vector2 from, Vector2 to, float angle)
     {
         var size = new Vector2(Mathf.Max(0.001f, Vector2.Distance(from, to)), B.dashWidth);
-        foreach (var hit in Physics2D.OverlapBoxAll((from + to) * 0.5f, size, angle))
+        return PlayerInBox((from + to) * 0.5f, size, angle);
+    }
+
+    bool PlayerInBox(Vector2 center, Vector2 size, float angle)
+    {
+        foreach (var hit in Physics2D.OverlapBoxAll(center, size, angle))
             if (hit == playerHurtbox) return true;
         return false;
     }
@@ -381,12 +435,16 @@ public class BranchingBoss : MonoBehaviour, IRewindable
 
     int TerrainAt(Vector2 point) => TerrainBelow(point, patches.Count);
 
-    // patches[0..count) 까지 적용한 지형. 자루 찍기 패치는 칸마다 뒤집는다: 물 → 마른 바닥, 그 밖 → 물
     int TerrainBelow(Vector2 point, int count)
     {
-        for (int i = count - 1; i >= 0; i--)
-            if (patches[i].Contains(point))
-                return TerrainBelow(point, i) switch { 1 => 2, 2 => 1, _ => patches[i].plainToDry ? 2 : 1 };
+        int terrain = BaseSurface(point);
+        for (int i = 0; terrain != 2 && i < count; i++)
+            if (patches[i].Contains(point)) terrain++;
+        return terrain;
+    }
+
+    int BaseSurface(Vector2 point)
+    {
         if (BaseTerrain != null)
         {
             if (RoomDecor.Contains(BaseTerrain.Water, point)) return 1;
@@ -426,6 +484,8 @@ public class BranchingBoss : MonoBehaviour, IRewindable
 
         DrawAttack(state.main, primary, secondary, eye, body, 0);
         DrawAttack(state.clone, cloneWarning, cloneOtherPath, fakeEye, fake, DropletsPerSpray);
+        DrawSlamArt(state.main, body, false);
+        DrawSlamArt(state.clone, fake, true);
     }
 
     void DrawAttack(AttackState attack, SpriteRenderer warning, SpriteRenderer secondPath,
@@ -461,7 +521,7 @@ public class BranchingBoss : MonoBehaviour, IRewindable
                     DrawSpray(attack.origin, material, executing, attack.elapsed, windupTime, flightTime, dropletStart);
                 break;
             case Pattern.StaffStrike:
-                DrawPatch(warning, attack.proposed, WithAlpha(Danger, windup ? 0.35f : 0.65f), -6);
+                if (windup) DrawPatch(warning, attack.proposed, WithAlpha(Danger, 0.35f), -6);
                 break;
         }
 
@@ -504,36 +564,117 @@ public class BranchingBoss : MonoBehaviour, IRewindable
             new Vector2(axis.magnitude, B.dashWidth), Angle(axis), color);
     }
 
-    // 자루 찍기로 바뀐 지형을 방 물길·마른 바닥과 같은 타일로 깐다(반투명 색만 칠하던 것 대체, 2026-11-29).
-    // 패치가 생기거나 사라질 때(역행 포함)만 다시 깐다
+    static int SlamFrame(float elapsed, bool windup) =>
+        Mathf.FloorToInt(elapsed * SlamFps) + (windup ? 0 : SlamContact);
+
+    void DrawSlamArt(AttackState attack, SpriteRenderer actor, bool clone)
+    {
+        bool windup = attack.phase == Phase.Windup;
+        bool slamming = attack.pattern == Pattern.StaffStrike && (windup || attack.phase == Phase.Execute);
+        int frame = SlamFrame(attack.elapsed, windup);
+        int floorBreakFrame = slamming && !windup && attack.brokeFloor ? frame - SlamContact : -1;
+        int absorbFrame = frame - SlamAbsorbStart;
+        bool absorbing = attack.absorbed && absorbFrame >= 0 && absorbFrame < SlamAbsorbFrames;
+        if (attack.absorbed && absorbFrame >= SlamAbsorbFrames) frame -= SlamAbsorbFrames;
+        var animator = clone ? cloneAnim : anim;
+        bool showMoon = !slamming && animator && animator.Direction == "n" &&
+            (animator.State == "idle" || animator.State == "walk");
+        slamArt.Draw(actor, clone, showMoon, slamming, frame, absorbing ? absorbFrame : -1,
+            floorBreakFrame, attack.branch == 1, attack.proposed.center, state.moonFill);
+    }
+
+    sealed class PatchVisual
+    {
+        public Patch patch;
+        public Transform layer;
+        public SpriteRenderer[] tiles;
+        public float start, retreat = -1f;
+        public bool settled;
+    }
+
     void DrawPatches()
     {
-        bool same = drawnPatches.Count == patches.Count;
-        for (int i = 0; same && i < patches.Count; i++)
-            same = drawnPatches[i].center == patches[i].center && drawnPatches[i].size == patches[i].size &&
-                   drawnPatches[i].angle == patches[i].angle && drawnPatches[i].plainToDry == patches[i].plainToDry;
-        if (same) return;
-        drawnPatches.Clear();
-        drawnPatches.AddRange(patches);
-        if (!patchRoot) patchRoot = new GameObject("TerrainPatches").transform;
-        for (int i = patchRoot.childCount - 1; i >= 0; i--) Destroy(patchRoot.GetChild(i).gameObject);
         if (BaseTerrain == null) return;
-        for (int i = 0; i < patches.Count; i++)
+        int prefix = 0;
+        while (prefix < drawnPatches.Count && prefix < patches.Count &&
+            drawnPatches[prefix].patch.id == patches[prefix].id) prefix++;
+        for (int i = drawnPatches.Count - 1; i >= prefix; i--)
         {
-            var patch = patches[i];
-            int below = i;
-            var layer = new GameObject("Patch").transform;
-            layer.SetParent(patchRoot);
-            float r = patch.size.magnitude * 0.5f;
-            Vector2 min = patch.center - Vector2.one * r, max = patch.center + Vector2.one * r;
-            bool Inside(Vector2 p) => InBox(p, patch.center, patch.size, patch.angle);
-            RoomDecor.Fill(p => Inside(p) && TerrainBelow(p, below + 1) == 2, min, max, "tile_dry_ch1", layer, BaseTerrain, PatchOrder);
-            RoomDecor.Fill(p => Inside(p) && TerrainBelow(p, below + 1) == 1, min, max, "tile_water_ch1", layer, BaseTerrain, PatchOrder);
-            // 같은 정렬 순서끼리는 깊이로: 겹치면 나중 패치가 위
-            foreach (Transform tile in layer)
-                tile.position = new Vector3(tile.position.x, tile.position.y, -(i + 1) * 0.001f);
+            var visual = drawnPatches[i];
+            visual.retreat = Time.unscaledTime;
+            fadingPatches.Add(visual);
+            drawnPatches.RemoveAt(i);
+        }
+        for (int i = prefix; i < patches.Count; i++) drawnPatches.Add(CreatePatchVisual(i));
+
+        foreach (var visual in drawnPatches) UpdatePatchVisual(visual);
+        for (int i = fadingPatches.Count - 1; i >= 0; i--)
+        {
+            var visual = fadingPatches[i];
+            if (Time.unscaledTime - visual.retreat >= B.terrainSpreadTime)
+            {
+                Destroy(visual.layer.gameObject);
+                fadingPatches.RemoveAt(i);
+            }
+            else UpdatePatchVisual(visual);
         }
     }
+
+    PatchVisual CreatePatchVisual(int index)
+    {
+        if (!patchRoot) patchRoot = new GameObject("TerrainPatches").transform;
+        if (!patchMaterial)
+        {
+            var shader = Resources.Load<Shader>("ServantTerrainDither");
+            if (shader && shader.isSupported) patchMaterial = new Material(shader);
+            patchProperties = new MaterialPropertyBlock();
+        }
+        var patch = patches[index];
+        var layer = new GameObject("Patch").transform;
+        layer.SetParent(patchRoot);
+        float radius = patch.size.magnitude * 0.5f;
+        Vector2 min = patch.center - Vector2.one * radius, max = patch.center + Vector2.one * radius;
+        bool ChangesTo(Vector2 point, int before) => patch.Contains(point) && TerrainBelow(point, index) == before;
+        RoomDecor.Fill(p => ChangesTo(p, 1), min, max, "tile_dry_ch1", layer, BaseTerrain, PatchOrder);
+        RoomDecor.Fill(p => ChangesTo(p, 0), min, max, "tile_water_ch1", layer, BaseTerrain, PatchOrder);
+        var tiles = layer.GetComponentsInChildren<SpriteRenderer>();
+        foreach (var tile in tiles)
+        {
+            tile.transform.position += Vector3.back * ((patch.id + 1) * 0.001f);
+            if (patchMaterial) tile.sharedMaterial = patchMaterial;
+        }
+        return new PatchVisual { patch = patch, layer = layer, tiles = tiles, start = Time.unscaledTime };
+    }
+
+    void UpdatePatchVisual(PatchVisual visual)
+    {
+        if (visual.retreat < 0f && visual.settled) return;
+        float duration = B.terrainSpreadTime;
+        float step = Mathf.Min(0.06f, duration / 4f);
+        float travel = Mathf.Max(0f, duration - 4f * step);
+        float radius = Mathf.Max(0.01f, visual.patch.size.magnitude * 0.5f);
+        foreach (var tile in visual.tiles)
+        {
+            float distance = Mathf.Clamp01(Vector2.Distance(visual.patch.center, tile.transform.position) / radius);
+            float delay = distance * travel;
+            float time = visual.retreat < 0f ? Time.unscaledTime : visual.retreat;
+            int level = Coverage(time - visual.start - delay, step);
+            if (visual.retreat >= 0f)
+            {
+                float reverse = Time.unscaledTime - visual.retreat - (1f - distance) * travel;
+                if (reverse >= 0f) level = Mathf.Min(level, 4 - Coverage(reverse, step));
+            }
+            tile.enabled = level > 0;
+            if (!patchMaterial || level == 0) continue;
+            tile.GetPropertyBlock(patchProperties);
+            patchProperties.SetFloat("_Coverage", level * 0.25f);
+            tile.SetPropertyBlock(patchProperties);
+        }
+        visual.settled = Time.unscaledTime - visual.start >= duration;
+    }
+
+    static int Coverage(float time, float step) => time < 0f ? 0 :
+        step > 0f ? Mathf.Clamp(Mathf.FloorToInt(time / step) + 1, 1, 4) : 4;
 
     static void DrawPatch(SpriteRenderer view, Patch patch, Color color, int order)
     {
@@ -621,11 +762,14 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         if (attack.phase == Phase.Windup || attack.phase == Phase.Execute)
         {
             Vector2 direction = Direction(attack.aim);
-            animator.Face(direction.x >= 0f ? 1 : -1);
-            animator.SetDirection(PlayerController.DirectionOf(direction));
-            animator.SetLoop("windup");
+            SetAttackPose(animator, attack.pattern, direction);
         }
-        else animator.SetLoop("idle");
+        else
+        {
+            if (attack.phase == Phase.Recover && attack.pattern == Pattern.StaffStrike)
+                animator.SetDirection(PlayerController.DirectionOf(Direction(attack.aim)));
+            animator.SetLoop("idle");
+        }
     }
 
     void OnDied()
@@ -651,5 +795,7 @@ public class BranchingBoss : MonoBehaviour, IRewindable
         foreach (var droplet in droplets)
             if (droplet) Destroy(droplet.gameObject);
         if (patchRoot) Destroy(patchRoot.gameObject);
+        if (patchMaterial) Destroy(patchMaterial);
+        slamArt?.Dispose();
     }
 }

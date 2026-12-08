@@ -3660,6 +3660,8 @@ GameObject:
   - component: {fileID: 1594185361}
   - component: {fileID: 1594185362}
   - component: {fileID: 1594185363}
+  - component: {fileID: 1594185364}
+  - component: {fileID: 1594185365}
   m_Layer: 0
   m_Name: GameFlow
   m_TagString: Untagged
@@ -3695,6 +3697,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameFlow
   abilityPool: {fileID: 1594185360}
   roomsPerBoss: 2
+  senetBoards:
+  - {fileID: 11400000, guid: 4820809bc3fa68c40bae0b1489f35bf8, type: 2}
   bossCount: 3
   startHour: 18
   nightEndHour: 6
@@ -4036,6 +4040,70 @@ MonoBehaviour:
     fps: 6
   - state: death
     fps: 6
+--- !u!114 &1594185364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1594185356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 234e9313341f5604a949bc790185e482, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterDialogue
+  secondsPerLine: 3
+  rebirthEffect:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1594185365}
+        m_TargetAssemblyTypeName: ChapterFxReceiver, Assembly-CSharp
+        m_MethodName: PlayRebirth
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  bossThresholdReached:
+    m_PersistentCalls:
+      m_Calls: []
+  clockTurned:
+    m_PersistentCalls:
+      m_Calls: []
+  powerRecovered:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1594185365}
+        m_TargetAssemblyTypeName: ChapterFxReceiver, Assembly-CSharp
+        m_MethodName: PlayPowerRecovered
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &1594185365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1594185356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8aed746db13bf2841a63e9455fc06230, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterFxReceiver
+  orbSeconds: 0.9
+  orbArcHeight: 1.5
+  playerFeetOffset: {x: 0, y: -0.8, z: 0}
 --- !u!1 &1617135300
 GameObject:
   m_ObjectHideFlags: 0

@@ -265,7 +265,7 @@ public class RunRewards : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showDebug || !flow) return;
+        if (!showDebug || !flow || ChapterDialogue.IsShowing) return;
         var lines = new List<string> { $"[보상 디버그 F11]  G {Run.gold}  기억 조각 {Persistent.memoryShards}" };
         foreach (var (id, lv) in Run.traits) lines.Add($"특성 {Trait(id)?.displayName} Lv.{lv}");
         foreach (var id in Run.relics) lines.Add($"유물 {Relic(id)?.displayName}");

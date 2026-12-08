@@ -309,7 +309,7 @@ public class RewindSystem : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showDebug) return;
+        if (!showDebug || ChapterDialogue.IsShowing) return;
         string ready = Time.time >= readyAt ? "준비" : $"{CooldownRemaining:0.0}초";
         GUI.Label(new Rect(10, Screen.height - 105, 700, 20),
             $"역행[{RewindKeyName}] {ready}  기록 {RecordedSeconds:0.00}초  잔상[F10] {(showGhost ? "켬" : "끔")}  최근: {lastResult}");

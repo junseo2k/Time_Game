@@ -208,7 +208,7 @@ public class SunCoreCaster : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showDebug) return;
+        if (!showDebug || ChapterDialogue.IsShowing) return;
         string state = Time.time < failShownUntil ? "소환 불가" : cores.Count > 0 ? (InZone ? "범위 안" : "설치됨")
             : Time.time >= readyAt ? "[F] 준비" : $"{readyAt - Time.time:0.0}초";
         string mode = (Wandering ? "동반형" : "설치형") + (DelayedRelease ? "+지연" : "");

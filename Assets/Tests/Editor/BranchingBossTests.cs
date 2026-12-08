@@ -17,13 +17,12 @@ public class BranchingBossTests
             boss.BaseTerrain = RoomLayouts.BranchingArena;
             var patchType = typeof(BranchingBoss).GetNestedType("Patch", BindingFlags.NonPublic);
             var patches = (System.Collections.IList)typeof(BranchingBoss).GetField("patches", Instance).GetValue(boss);
-            object Patch(Vector2 center, bool plainToDry = false)
+            object Patch(Vector2 center)
             {
                 object patch = System.Activator.CreateInstance(patchType);
                 patchType.GetField("center").SetValue(patch, center);
                 patchType.GetField("size").SetValue(patch, new Vector2(4f, 4f));
                 patchType.GetField("remaining").SetValue(patch, 10f);
-                patchType.GetField("plainToDry").SetValue(patch, plainToDry);
                 return patch;
             }
             var terrainAt = typeof(BranchingBoss).GetMethod("TerrainAt", Instance);
@@ -36,21 +35,15 @@ public class BranchingBossTests
             Assert.AreEqual(balance.waterMoveMultiplier, boss.MovementMultiplier(new Vector2(-7.5f, 0f)));
             Assert.AreEqual(1f, boss.MovementMultiplier(Vector2.zero));
 
-            // 자루 찍기는 칸마다 뒤집는다: 물 → 마른 바닥, 그 밖(맨바닥·마른 바닥) → 물 (2026-11-29)
+            // 일반 → 물 → 마른 지형. 마른 지형은 유지된다.
             patches.Add(Patch(new Vector2(-7.5f, 0f)));
             Assert.AreEqual(2, Terrain(new Vector2(-7.5f, 0f)), "Water flips to dry");
             patches.Add(Patch(new Vector2(7.5f, 0f)));
-            Assert.AreEqual(1, Terrain(new Vector2(7.5f, 0f)), "Dry flips to water");
-            patches.Clear();
-
-            // 일반 바닥은 찍을 때 뽑은 쪽(plainToDry)으로 (2026-11-29)
-            patches.Add(Patch(Vector2.zero, plainToDry: true));
-            Assert.AreEqual(2, Terrain(Vector2.zero), "Plain floor becomes the drawn terrain (dry)");
-            Assert.AreEqual(1, Terrain(new Vector2(-7.5f, 0f)), "Outside the patch stays water");
+            Assert.AreEqual(2, Terrain(new Vector2(7.5f, 0f)), "Dry stays dry");
             patches.Clear();
 
             patches.Add(Patch(Vector2.zero));
-            Assert.AreEqual(1, Terrain(Vector2.zero), "Plain floor becomes the drawn terrain (water)");
+            Assert.AreEqual(1, Terrain(Vector2.zero), "Plain floor becomes water");
             object snapshot = boss.Capture();
             patches.Add(Patch(Vector2.zero));
             Assert.AreEqual(2, Terrain(Vector2.zero), "Striking the new water flips it to dry");

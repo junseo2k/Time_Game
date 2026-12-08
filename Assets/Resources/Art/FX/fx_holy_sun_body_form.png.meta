@@ -1,0 +1,1244 @@
+fileFormatVersion: 2
+guid: de017eb5841d9444b9af69bd5f740690
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 900
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cfcd680dc4cad7bf764e7109abe9843
+      internalID: 696688785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_1
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 900
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e3b226bf9b0ce88c9a5ddd24cfa3b8e
+      internalID: -1666961841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_2
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 900
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e487169b524e32b1aafd7e0f8c1bad27
+      internalID: 1726736049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_3
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 900
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 580f6fad3e39df07d9a65d8d1987356c
+      internalID: 2094063722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_4
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 900
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24fca46669387d8202afa9a9b8e3cb9e
+      internalID: 246966983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_5
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 900
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6afca12f2c078d8a71112282d689801
+      internalID: -1149590624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_6
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 900
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1eec622984a5874dbb83467165f2c49
+      internalID: 1194739266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 750
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a13768ed0b9f1787bbc3d774bcc0964a
+      internalID: 1671034758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_8
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 750
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd15d986316153c419fbb5374171c166
+      internalID: -1925108599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_9
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 750
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7540b5213b848e8e09c312f54b5a4384
+      internalID: 1191958652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_10
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 750
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cc1a899ef1790bd4e12dc26ac2d2b3c
+      internalID: -2029719093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 750
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cec5bd9614626fbf4c471547b008c740
+      internalID: 1429639858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_12
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 750
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22f57bbf24b0652752a66d095fe2092d
+      internalID: -1550676500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_13
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 750
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6387c09604d223dd858f7c53d606d285
+      internalID: -916870709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 600
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d9512cf913cd235bc38c02456f3a7b6
+      internalID: 552324271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_15
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 600
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6546de08a3347b2ae9f6abcc4f714122
+      internalID: -1022318602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_16
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 600
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cda5fbeedc7ead26f00225ff16692348
+      internalID: -1144832997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_17
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 600
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcb6f84c15b6878e8ab320b4403ffe13
+      internalID: -1077221324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_18
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 600
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af1d61325873017d2b83f445aa4e0074
+      internalID: -1982579057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_19
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 600
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c416805675df4a4cc3aea2bc333864f
+      internalID: 1052605026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_20
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 600
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a29c6039b6c4f9b1dfd71ac339a2af27
+      internalID: 299308731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 450
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ae2e1594fa07356957c9d3331c8a2c6
+      internalID: 1281688048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_22
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 450
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 052d4ee03797c242c184fb544b5b5092
+      internalID: 953217515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_23
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 450
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05ba1095ab39ec79d6c052e68d9410bb
+      internalID: 288043483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_24
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 450
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ec1aef7f4c95291a8e35196f5f83173
+      internalID: -1811670578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_25
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 450
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f07780d4123b321764685cf197627d1a
+      internalID: 1731382261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_26
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 450
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19b7982acde9e999ce991581819f4f8b
+      internalID: 681228405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_27
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 450
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4f1751262994be16b3389832514d83b
+      internalID: 748992441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 300
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36eb1ed1a62e56e0d379a8cd1af71af5
+      internalID: 1503475077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_29
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 300
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b33e0986cf182f5955cb51d51f1401f7
+      internalID: -1239546053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_30
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 300
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 316c49ab566c1e1573c4d8ac030f7059
+      internalID: 1957621385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_31
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 300
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54fa224c4e725ade0e11bdde1a75fec0
+      internalID: -1873864724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_32
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 300
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c7ce533a704935399c45069bccf4f0e
+      internalID: 870618209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_33
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 300
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52634dd23a05413b5d61c9c6b1722287
+      internalID: -474664104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_34
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 300
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f120a2d810d2261e52cd54c6b1cd201c
+      internalID: 696327960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 150
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8473767f0be5d2f10fe399fb900612a
+      internalID: 893925989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_36
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 150
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ffa8a5eb0f02fc1ebd45f7379cc47e8
+      internalID: 37954071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_37
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 150
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 826618d688a83eab6800db84ab27ffad
+      internalID: -1017339916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_38
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 150
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1c2d5b4c42a38e6fb832c6037d5e71d
+      internalID: -1054814166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_39
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 150
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee56f3d50b55da6b9fbc0eab849ff73d
+      internalID: -443372445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_40
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 150
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7230ce6d4e69b92d693b713d0b8f873
+      internalID: -895755155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_41
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 150
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fbe4a8e485f22774395eebc4d160cad
+      internalID: 1346715052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6efb5cdd8390a734059b78fe3f7c649d
+      internalID: 249884037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_43
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 0
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ac5bae71109ff820797f59555619748
+      internalID: -1310842561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_44
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 0
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 670369af1b6f643079d9b7d9d73d2437
+      internalID: 216111481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_45
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 0
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff7e80b67891c2fd7a98c51d710b553a
+      internalID: -1526558096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_46
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 0
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5436da066dcfa1e17a8943850e01f4af
+      internalID: -1591768132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_47
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 0
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4697d5f3b8c3ee68ca4fb51d2fd64c6
+      internalID: 135584732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_holy_sun_body_form_48
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 0
+        width: 176
+        height: 150
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c482ab0727e350bcbcd37b3d855ff85
+      internalID: -242236500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ceae9d5103c816147ac2473b6c976516
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fx_holy_sun_body_form_0: 696688785
+      fx_holy_sun_body_form_1: -1666961841
+      fx_holy_sun_body_form_10: -2029719093
+      fx_holy_sun_body_form_11: 1429639858
+      fx_holy_sun_body_form_12: -1550676500
+      fx_holy_sun_body_form_13: -916870709
+      fx_holy_sun_body_form_14: 552324271
+      fx_holy_sun_body_form_15: -1022318602
+      fx_holy_sun_body_form_16: -1144832997
+      fx_holy_sun_body_form_17: -1077221324
+      fx_holy_sun_body_form_18: -1982579057
+      fx_holy_sun_body_form_19: 1052605026
+      fx_holy_sun_body_form_2: 1726736049
+      fx_holy_sun_body_form_20: 299308731
+      fx_holy_sun_body_form_21: 1281688048
+      fx_holy_sun_body_form_22: 953217515
+      fx_holy_sun_body_form_23: 288043483
+      fx_holy_sun_body_form_24: -1811670578
+      fx_holy_sun_body_form_25: 1731382261
+      fx_holy_sun_body_form_26: 681228405
+      fx_holy_sun_body_form_27: 748992441
+      fx_holy_sun_body_form_28: 1503475077
+      fx_holy_sun_body_form_29: -1239546053
+      fx_holy_sun_body_form_3: 2094063722
+      fx_holy_sun_body_form_30: 1957621385
+      fx_holy_sun_body_form_31: -1873864724
+      fx_holy_sun_body_form_32: 870618209
+      fx_holy_sun_body_form_33: -474664104
+      fx_holy_sun_body_form_34: 696327960
+      fx_holy_sun_body_form_35: 893925989
+      fx_holy_sun_body_form_36: 37954071
+      fx_holy_sun_body_form_37: -1017339916
+      fx_holy_sun_body_form_38: -1054814166
+      fx_holy_sun_body_form_39: -443372445
+      fx_holy_sun_body_form_4: 246966983
+      fx_holy_sun_body_form_40: -895755155
+      fx_holy_sun_body_form_41: 1346715052
+      fx_holy_sun_body_form_42: 249884037
+      fx_holy_sun_body_form_43: -1310842561
+      fx_holy_sun_body_form_44: 216111481
+      fx_holy_sun_body_form_45: -1526558096
+      fx_holy_sun_body_form_46: -1591768132
+      fx_holy_sun_body_form_47: 135584732
+      fx_holy_sun_body_form_48: -242236500
+      fx_holy_sun_body_form_5: -1149590624
+      fx_holy_sun_body_form_6: 1194739266
+      fx_holy_sun_body_form_7: 1671034758
+      fx_holy_sun_body_form_8: -1925108599
+      fx_holy_sun_body_form_9: 1191958652
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

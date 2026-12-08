@@ -105,6 +105,6 @@ public class AbilityEffects : MonoBehaviour
             "temp_c" => "가벼운 발걸음 적용 중",
             _ => null,
         };
-        if (text != null) GUI.Label(new Rect(10, Screen.height - 55, 260, 20), text);
+        if (text != null && !ChapterDialogue.IsShowing) GUI.Label(new Rect(10, Screen.height - 55, 260, 20), text);
     }
 }

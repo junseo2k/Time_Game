@@ -190,7 +190,9 @@ public class CombatBalance : ScriptableObject
         [Range(0f, 1f)] public float cloneHpRatio = 0.5f;
         [Min(0f)] public float cloneFirstDelay = 2f;
         [Min(0.1f)] public float cloneOffset = 4f;
-        [Header("괭이로 만드는 지형")]
+        [Header("두 손 내려찍기와 지형")]
+        [Min(1)] public int staffStrikeDamage = 16;
+        [Min(0f)] public float terrainSpreadTime = 0.6f;
         public Vector2 staffStrikeSize = new(4f, 4f);
         [Tooltip("미사용: 2026-11-29부터 자루 찍기 지형은 보스전 동안 계속 유지")]
         [Min(0.1f)] public float patchDuration = 13f;
@@ -199,6 +201,55 @@ public class CombatBalance : ScriptableObject
         [Range(0f, 1f)] public float waterOutgoingDamage = 0.5f;
     }
 
+    // Docs/Design/SenetBoardBossDesign.md 2~4절. 임시 수치는 2026-12-08 계획서 기본값
+    [Serializable]
+    public class SenetTimeStats
+    {
+        [Tooltip("시간 보유량 상한(분)")] [Min(1)] public int timeCap = 60;
+        [Tooltip("판 시작 시간(분)")] [Min(0)] public int startTime = 5;
+        [Tooltip("시작 어드밴티지 '시간'의 추가 시간(분)")] [Min(0)] public int advantageTime = 20;
+        [Tooltip("막대기를 한 번 던질 때(마른 칸에서 쉬는 턴 포함) 쓰는 시간(분)")] [Min(0)] public int moveCost = 1;
+        [Min(0)] public int shardTime = 3;
+        [Tooltip("퍼즐 칸 정화로 돌아오는 시간(분)")] [Min(0)] public int puzzleTime = 5;
+        [Tooltip("시작 어드밴티지 '정화 효율'의 정화 보상 배율")] [Min(1)] public int purifyMultiplier = 2;
+        [Tooltip("일반몹 전투 승리 보상(분)")] [Min(0)] public int combatWinTime = 5;
+        [Tooltip("시작 어드밴티지 '상점 할인'의 할인율")] [Range(0f, 0.9f)] public float shopDiscount = 0.3f;
+        [Min(1)] public int skillBookPrice = 10;
+        [Min(1)] public int relicPrice = 8;
+        [Tooltip("유물: 보스전에서 받는 피해 감소(분)")] [Min(0)] public int relicDamageReduction = 1;
+        [Tooltip("상점 칸 번호(1부터). 지나가기만 해도 들름")] [Min(2)] public int shopCell = 15;
+        [Tooltip("관문 진입 제한 턴")] [Min(1)] public int gateTurnLimit = 15;
+        [Tooltip("관문 어드밴티지 등급의 추가 시간(분)")] [Min(0)] public int gateAdvantageTime = 5;
+        [Tooltip("흐르는 시종이 물 장판을 까는 주기(턴)")] [Min(1)] public int waterPaintInterval = 2;
+        [Tooltip("마른 시종이 판에 나타나는 턴")] [Min(1)] public int dryArrivalTurn = 8;
+        [Tooltip("마른 시종이 턴마다 흡수하는 물 장판 수")] [Min(0)] public int dryAbsorbPerTurn = 1;
+    }
+
+    // Docs/Design/SenetBoardBossDesign.md 5-1절. 19시 흐르는 시종 · 마른 시종 턴제 결전
+    [Serializable]
+    public class ServantDuelStats
+    {
+        [Min(1)] public int flowingHp = 10;
+        [Tooltip("흐르는 시종 공격이 깎는 시간(분)")] [Min(0)] public int flowingDamage = 3;
+        [Min(1)] public int dryHp = 8;
+        [Tooltip("마른 시종 공격이 깎는 시간(분)")] [Min(0)] public int dryDamage = 2;
+        [Tooltip("빼앗은 물 1당 마른 시종 공격 추가(분)")] [Min(0)] public int dryDamagePerWater = 1;
+        [Tooltip("달(물 게이지) 최대. 다 차면 즉사기")] [Min(1)] public int moonMax = 10;
+        [Tooltip("흐르는 시종이 결전 중 매 턴 흡수하는 물")] [Min(0)] public int moonPerTurn = 1;
+        [Tooltip("결전 돌입 때 남은 물 장판 1개당 달")] [Min(0)] public int moonPerWaterTile = 1;
+        [Tooltip("마른 시종이 한 번에 빼앗는 물. 3턴 흡수량보다 작아야 달이 결국 참")] [Min(0)] public int stealAmount = 2;
+        [Tooltip("빼앗은 뒤 플레이어만 공격하는 턴")] [Min(0)] public int stealLockTurns = 3;
+        [Range(0f, 1f)] public float minFlowingTargetChance = 0.2f;
+        [Range(0f, 1f)] public float maxFlowingTargetChance = 0.8f;
+        [Min(0)] public int sunStrikeCost = 3;
+        [Min(1)] public int sunStrikeMultiplier = 2;
+        [Min(0)] public int veilCost = 2;
+    }
+
+    [Header("세네트 판 — 시간 경제")]
+    public SenetTimeStats senetTime = new();
+    [Header("19시 시종 — 턴제 결전")]
+    public ServantDuelStats servantDuel = new();
     [Header("플레이어")]
     public PlayerStats player = new();
     [Header("플레이어 — 검")]

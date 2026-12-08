@@ -18,9 +18,13 @@ public class RunState
     public List<RelicId> relics = new();
     public List<RewardOffer> offers = new();
     public int offerVersion;
-    public int pendingSelections;
     public string rewardMessage = "";
     public List<RelicId> shopStock = new();
+
+    // 세네트 판 시간 경제 (SenetBoardBossDesign 2~4절)
+    public TimeWallet time;
+    public StartAdvantage? advantage;
+    public HashSet<BoardShopItem> boardItems = new();
 }
 
 // 재탄생해도 유지되는 상태. 기억 조각·영구 성장은 SaveData로 저장

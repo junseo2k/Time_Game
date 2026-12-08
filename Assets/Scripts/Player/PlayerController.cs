@@ -267,7 +267,7 @@ public class PlayerController : MonoBehaviour, IRewindable
 
     void OnGUI()
     {
-        if (!showDebug) return;
+        if (!showDebug || ChapterDialogue.IsShowing) return;
         string state = Health.IsDead ? "사망" : dashing ? (Health.Dodging ? "회피(무적)" : "회피") : IsStunned ? "경직" : "일반";
         GUI.Label(new Rect(10, Screen.height - 80, 400, 20),
             $"HP {Health.Hp}/{Health.MaxHp}  상태 {state}  회피 {(DashReadyRatio >= 1f ? "준비" : $"{Mathf.Max(dashReadyAt - Time.time, 0f):0.0}초")}");

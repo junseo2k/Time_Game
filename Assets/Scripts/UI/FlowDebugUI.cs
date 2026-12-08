@@ -22,7 +22,7 @@ public class FlowDebugUI : MonoBehaviour
 
     void OnGUI()
     {
-        if (!visible) return;
+        if (!visible || ChapterDialogue.IsShowing) return;
         // 아래 90px은 오른쪽 아래 보상 디버그 글자(F11) 자리
         float height = Mathf.Min(620f, Screen.height - 110f);
         GUILayout.BeginArea(new Rect(Screen.width - 310, Screen.height - height - 90f, 300, height), GUI.skin.box);

@@ -6,7 +6,32 @@ Claude Code는 `VerticalSlice` 씬에 아래 컴포넌트와 Inspector 값을 �
 
 | 씬 또는 프리팹 | 오브젝트 경로 | 컴포넌트 | 필드·값·참조 | 확인할 동작 |
 |---|---|---|---|---|
-| `VerticalSlice` | `GameFlow` | `TimePresentation` | 1개 부착. 등장 `introDuration = 0.65초`, `introZoom = 1.35배`, `bossDesaturation = 70`. 처치 `colorReturnDuration = 0.25초`, `victorySlowScale = 0.35배`, `victorySlowDuration = 0.5초`, `victoryZoom = 1.2배`. 역행 `rewindDesaturation = 100`, `rewindLineOpacity = 0.22`, `rewindLineSpeed = 900`. | 보스 중심 확대, HUD 숨김과 복구, 저채도와 색 복귀, 역행 가로줄 |
+| `VerticalSlice` | `GameFlow` | `TimePresentation` | 1개 부착. 등장 `introDuration = 0.65초`, `introZoom = 1.35배`, `bossDesaturation = 70`. 처치 `colorReturnDuration = 0.25초`, `victorySlowScale = 0.35배`, `victorySlowDuration = 0.5초`, `victoryZoom = 1.2배`. 역행 `rewindDesaturation = 100`, `rewindLineOpacity = 0.22`, `rewindLineSpeed = 900`. | 보스 중심 확대, HUD 숨김과 복구, 저채도와 색 복귀, 역행 가로## 추가 인계 — 19시 시종 내려찍기 (2026-11-30, Claude Code)
+
+앞서 보낸 "두 손 내려찍기 + 지형 전환" 인계에 이어지는 내용입니다. 그 뒤로 바뀐 점은 두 가지입니다.
+
+### 1. 내려찍기는 항상 남쪽을 본다 (사용자 결정)
+
+| 대상 | 위치 | 할 일 | 확인할 동작 |
+|---|---|---|---|
+| `BranchingBoss.cs` | 내려찍기 패턴 (기존 자루 찍기 `StaffStrike` 자리) | 예고 시작부터 일어서기 끝까지 **방향을 남쪽으로 고정**. 플레이어 쪽으로 돌지 않음 (이 패턴 동안 `anim.SetDirection`으로 방향 바꾸는 부분을 건너뜀) | 플레이어가 어느 쪽에 있어도 남쪽 내려찍기 21장(+물이면 흡수 7장) 재생 |
+| 그 밖의 패턴·걷기·idle | 기존대로 | 방향 전환 그대로 | 패턴이 끝나면 다시 플레이어 쪽을 봄 |
+
+- 그래서 동·서·북 내려찍기 그림은 만들지 않습니다. 앞 인계의 "동·서·북은 그 방향 정지 그림으로 대신" 항목은 **없던 것으로** 해 주세요.
+- 눈빛 좌표(`eye_glint/glint_anchor_s.txt`)도 남쪽 것 하나만 쓰면 됩니다.
+
+### 2. 바닥 깨짐 효과 승인 → 경로 변경
+
+| 자산 | 파일 (`ArtSource/PixelLab/Boss_Servant19/30_scale96/08_overhead_slam_s/08_final/` 기준) | 크기·장 수 | 피벗 | 재생 |
+|---|---|---|---|---|
+| 바닥 깨짐 효과 | `floor_break_fx/fx_servant19_floor_break.png`, `.json` | 128×64 × 10 (앞 9장 사용, 10번째는 빈 장) | json `meta.pixelfx.pivot` (64,40) → 캐릭터 망치 접촉점 (65,124) | 12fps 1회. 물이 아닌 땅(마른 땅·맨바닥)을 찍었을 때 f12(인덱스 11)에 시작 |
+
+- 앞 인계의 `../15_floor_break_fx/floor-break-topdown.png` 경로 대신 위 경로를 써 주세요. 그림 내용은 같습니다.
+
+### 참고
+
+- 달 채움은 북쪽 등판에만 보입니다. 내려찍기가 항상 남쪽이라, 흡수 중에는 달이 차오르는 모습이 화면에 보이지 않습니다. **단계 값은 흡수 순간에 올리고**, 북쪽 정지·idle·걷기를 그릴 때 그 단계의 `moon_fill_n_{단계}.png`를 겹쳐 주세요.
+- 남은 아트: 즉사기(내용 미정).줄 |
 | `VerticalSlice` | `SoundPlayer` (씬 루트) | `SoundPlayer` | 저장된 인스턴스가 없으면 루트에 1개 배치. `explorationBgm = None`으로 저장하고 승인된 째깍 BGM이 준비되면 연결. `masterVolume = 1`, `bgmVolume = 0.6`, `sfxVolume = 0.8`, `ambienceVolume = 0.35`, `crossfade = 1초`. | 빈 슬롯에서 정상 진행. 클립 연결 후 일반 방에서 반복 재생, 보스 방 진입 즉시 배경음 정지, 다음 일반 방에서 페이드 인 |
 | `VerticalSlice` | `GameUI/HUD` | `HUD` | 기존 컴포넌트의 `clockTurn` 기본값 1초 확인. 기존 UI 참조 사용. | 등장 연출 동안 HUD 숨김, 처치 시 바늘이 정각으로 이동 |
 

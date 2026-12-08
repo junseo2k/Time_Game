@@ -80,4 +80,35 @@ public class ClockTests
         }
         finally { Object.DestroyImmediate(go); }
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void FirstBossWaitsForDialogueAndPresentation(bool dialogueFirst)
+    {
+        var go = new GameObject("FirstBossIntroTest");
+        try
+        {
+            var flow = go.AddComponent<GameFlow>();
+            System.Action finishDialogue = null;
+            flow.ChapterSceneRequested += (scene, complete) =>
+            {
+                Assert.AreEqual(ChapterScene.FirstBossIntro, scene);
+                finishDialogue = complete;
+            };
+            flow.BossIntroPresentationRequested += () => { };
+            var start = typeof(GameFlow).GetMethod("StartCombatStage",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+
+            start.Invoke(flow, new object[] { 3 });
+            Assert.AreEqual(GameState.BossIntro, flow.State);
+            Assert.AreEqual("18:59", flow.TimeText);
+            if (dialogueFirst) finishDialogue();
+            else flow.CompleteBossIntroPresentation();
+            Assert.AreEqual(GameState.BossIntro, flow.State);
+            if (dialogueFirst) flow.CompleteBossIntroPresentation();
+            else finishDialogue();
+            Assert.AreEqual(GameState.Playing, flow.State);
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
 }

@@ -527,11 +527,11 @@
 - 추가(같은 날): 사용자 "승인" → 북쪽 1타 막대기 v3 승인(`34_.../stick/`). 끝 자세 = 오른쪽 아래(칼 332°, 손잡이 57,76) = 2타 시작. 남은 일: 2타·3타 밑그림 → 외형. 커밋 안 함
 - 추가(같은 날): 사용자 새 방향 명세(우선): 1타 왼→오·오른쪽 아래 끝(승인 v3와 일치, 다시 만들 것 없음), 2타 위로 올려베기·끝에 양손·검 머리 위, 3타 머리 위→몸 앞 아래 내려치기·idle 복귀. 8·8·12f 16fps. 확정 East 3타는 10f(0.625초)라 12f(0.75초)와 불일치 → 3타 전에 확인
 - 추가(같은 날): 사용자 "East처럼 10장" → 북쪽 연격 8·8·10f(16fps, 1.625초)
-- 추가(같은 날): 북쪽 2타 올려베기 밑그림 `34_.../stick/slash02/`(`tools/attack_north_slash02_stick.py`), 1→2 이어 보기 GIF. 종료 코드 0, 승인 대기. 1타 스크립트는 main 인자화·어깨 `lift` 추가(1타 결과 같음)
+- 추가(같은 날): 북쪽 2타 올려베기 밑그림 `34_.../stick/slash02/`(`tools/attack_north_slash02_stick.py`), 1→2 이어 보기 GIF. 종료 코드 0, 2026-11-30 둘 다 승인(동·서 옆모습 유지). 1타 스크립트는 main 인자화·어깨 `lift` 추가(1타 결과 같음)
 - 추가(같은 날): 사용자 "2타 휘두르는 방향 반대로"(1타 길을 되짚어 보임) → 2타 v2: 오른쪽 아래 → 몸 앞 아래 → 왼쪽 아래 → 왼쪽 위 → 머리 위. 끝 자세 같음. v1은 `slash02/history/v1_retrace_right/`. 종료 코드 0, 승인 대기
 - 추가(같은 날): 사용자 "2타는 1타와 반대로 아래 → 위" → 2타 v3: 몸 앞 아래 가운데 → 곧게 위로 → 머리 위. v2(왼쪽으로 도는 고리)는 `slash02/history/v2_left_loop/`. 종료 코드 0, 승인 대기
 - 추가(같은 날): 사용자 "승인" → 북쪽 2타 v3 승인. 끝 자세 = 손잡이 (48,51) 머리 위, 칼 93°, 어깨 2px 올림 = 3타 시작. 남은 일: 3타 10f 밑그림(머리 위 → 몸 앞 아래 내려치기, 제동 후 idle 복귀) → 외형. 커밋 안 함
-- 추가(같은 날): 사용자 지시 3타 12장 → 확인 결과 "10장(East와 같음)". 북쪽 3타 밑그림 `34_.../stick/slash03/`(`tools/attack_north_slash03_stick.py`), 1→2→3 이어 보기 16·4fps. 종료 코드 0, 승인 대기. 번호 그림에 화면 길이 표시 추가(1·2타 다시 빌드, 좌표 같음)
+- 추가(같은 날): 사용자 지시 3타 12장 → 확인 결과 "10장(East와 같음)". 북쪽 3타 밑그림 `34_.../stick/slash03/`(`tools/attack_north_slash03_stick.py`), 1→2→3 이어 보기 16·4fps. 종료 코드 0, 2026-11-30 둘 다 승인(동·서 옆모습 유지). 번호 그림에 화면 길이 표시 추가(1·2타 다시 빌드, 좌표 같음)
 - 추가(같은 날): 사용자 "잔상 넣으면 베는 게 보일 것, 이렇게 가자" → 북쪽 3타 승인(가려지는 칼 그대로, 판정 프레임 잔상으로 보완). 북쪽 1·2·3타 막대기 전부 승인. 남은 일: 외형(PixelLab, 생성 전 호출 수·사용량 제시) → 잔상. 커밋 안 함
 
 ## 2026-11-08 북쪽 3연격 외형 시안 3장
@@ -601,7 +601,7 @@
 - 한 일: 사용자 결정으로 그림을 8방향에서 4방향(e·w·s·n)으로 줄임. 서쪽은 따로 그리고 이동은 8방향 유지(`PlayerController.DirectionOf`, GameDesign·ArtSpecification·pixel-art 스킬 문구 수정, Unity 컴파일 미확인). East run을 `animate_character` v3로 1생성: 시작=끝=`16_.../0_east_1.png`, 16색 팔레트 → `01_raw/clean/run_greatsword_v3_trial1/`(review/에 64 정렬본·GIF·README 검사표)
 - 남은 일: 후보 승인 결정. f2·f6 칼날 빠짐, 칼 얇아짐(f1·f5·f7·f8), 머리 상하 1px, 폭 50 > 명세 36. 수정·재생성 안 함
 - 바꾼 파일: `Assets/Scripts/Player/PlayerController.cs`, `Docs/Design/GameDesign.md`, `Docs/Art/ArtSpecification.md`, `.claude/skills/pixel-art/SKILL.md`, `01_raw/run_greatsword_v3_trial1_jobs.txt`·`01_raw/clean/run_greatsword_v3_trial1/`(새로 만듦)
-- 추가(같은 날): 사용자 "승인, 칼 수정" → 원본 `01_approved_original/` 보존, `redraw_blade.py`에 `--guard/--angle` 옵션을 추가하고 f0~f8 칼날을 idle 규격으로 다시 그림 → `02_blade_fix/v1/`(f2·f6은 앞뒤 평균). 승인 대기. 남은 일: 머리 1px 상하, 64 시트(540×64) 조립, 폭 명세 36 결정
+- 추가(같은 날): 사용자 "승인, 칼 수정" → 원본 `01_approved_original/` 보존, `redraw_blade.py`에 `--guard/--angle` 옵션을 추가하고 f0~f8 칼날을 idle 규격으로 다시 그림 → `02_blade_fix/v1/`(f2·f6은 앞뒤 평균). 2026-11-30 둘 다 승인(동·서 옆모습 유지). 남은 일: 머리 1px 상하, 64 시트(540×64) 조립, 폭 명세 36 결정
 - 추가(같은 날): 사용자 "칼 수정본 승인" → `03_approved_blade/`, 시트 `04_sheet/run_greatsword_e.png`(540×64, 15색, 무손실). 남은 일: 머리 1px 상하·폭 49(명세 36) 수용 여부, 나머지 3방향(w·s·n), Codex 인계(요청 시)
 
 ## 2026-11-13 서·남 3연격 생성 전 검토 (생성 안 함)
@@ -609,7 +609,7 @@
 - 남은 일: 사용자 결정 — 프레임 수(명세 8·6·12 ↔ 승인 8·8·10, 명세의 동쪽 구간 #9–13/#14–24는 실측과 다름), 생성 경로
 - 바꾼 파일: `03_ws_review/`(새 폴더)
 - 추가(같은 날): 사용자 "8·8·10 유지"(명세 8·6·12 반려). 남은 일: 생성 경로 결정
-- 추가(같은 날): 사용자 "skeleton-v3 1타 시험" → 무료 조회 결과 animate_character skeleton-v3는 저장 캐릭터 외형(옛 한손검·상아 튜닉)만 쓰고 시작 그림 입력 불가, 검 관절 없음 → 사용 불가 판단. 대안 animate_with_skeleton_v3(시작 그림 + 프레임별 18관절, 8장 3회 + estimate_skeleton 0.1회) 입력표 제시, 승인 대기. 시작 그림 `35_.../02_gen/w_hit1_skel/first_frame_w_idle_104.png`(idle +20,+40)
+- 추가(같은 날): 사용자 "skeleton-v3 1타 시험" → 무료 조회 결과 animate_character skeleton-v3는 저장 캐릭터 외형(옛 한손검·상아 튜닉)만 쓰고 시작 그림 입력 불가, 검 관절 없음 → 사용 불가 판단. 대안 animate_with_skeleton_v3(시작 그림 + 프레임별 18관절, 8장 3회 + estimate_skeleton 0.1회) 입력표 제시, 2026-11-30 둘 다 승인(동·서 옆모습 유지). 시작 그림 `35_.../02_gen/w_hit1_skel/first_frame_w_idle_104.png`(idle +20,+40)
 - 추가(같은 날): 사용자 "이 입력으로 생성" → estimate_skeleton 0.1 + animate_with_skeleton_v3 3회(job 90c9ffc2). 결과 `35_.../02_gen/w_hit1_skel/`(raw, compare_raw_vs_stick_x3.png, GIF, tools/stick_to_coco.py). 서쪽 유지·검 유지는 됐으나 f5~f8 검이 계속 화면 왼쪽(막대기는 f5 아래 오른쪽, f6~f8 오른쪽 수평) → 큰 궤적 4장 불일치로 후보 탈락 판단, f3 검 두 자루, 모든 프레임 바닥 줄 잡티, 24색. 수정·재생성 안 함. 남은 일: 사용자 결정
 - 추가(같은 날): 사용자 "탈락, 여기서 멈춤" → 결과를 `ArtSource/PixelLab/Player/01_raw/trials/w_hit1_skeleton_v3_sword_no_cross/`로 옮김. 서·남 생성 중단, 다음 방법 미정
 - 추가(같은 날): 사용자 "다시 해줘" → pixminimax 텍스트 방식 허용. 끝 그림용 서쪽 연결 자세 #08·#16을 edit_image 참조 모드(입력 = 막대기, 참조 = 서쪽 idle) 1회 10회 사용 → #08 동쪽을 봄·크기 1.4배·발 y79·47색, #16 점만 남음. 둘 다 실패, 재생성 안 함 → `01_raw/trials/w_keyposes_edit_ref_stick_fail/`. 입력 파일은 `35_.../04_ws_pmm/inputs/`. 남은 일: 사용자 결정
@@ -693,13 +693,13 @@
 - 한 일: 승인 남쪽 정지(`05_hammer_idle_4dir/02_final/boss_servant19_hammer_idle_south.png` = 바탕화면 `_v5`)를 기준으로 도형 밑그림 12장(12fps) 제작(`make_rough.py`, PixelLab 미사용) → 사용자 결정으로 망치 뒤집기 f11 추가, 13장·1.08초(12장본은 `01_rough/history_12f`). 동작 참조 GIF(동쪽 검 3연격 24장) 대응 = 원본 3타 구간 f11~f23. 쐐기 접촉 f8 (35,58).
 - 남은 일: 밑그림 승인 → 준비(f5)·타격(f8)·회복(f11) 핵심 자세 외형 → 사이 프레임. 효과(파편·물)는 별도.
 - 바꾼 파일: ArtSource/PixelLab/Boss_Servant19/07_slab_smash_s/ (새 폴더)
-- 추가(같은 날): 밑그림 승인 → transfer_outfit 1회(10생성, f1·f5·f8·f12 입력). f5·f12 후보, f8은 뒤돌고 망치가 사라져 실패 → 사용자 선택으로 f8 로컬 합성(`02_keypose/compose_f8.py`, 층 L1~L5: f5 몸통 +3px·허벅지 3행 줄임, 승인 정지 후드, 자루, 망치 머리 윗면·앞면·쐐기, 팔). 핵심 3장 `02_keypose/candidates/`, 비교 `keyposes_compare_x6.png`. 승인 대기. 공통 오류(초승달 없음, 망치 머리 무늬 없음)는 승인 뒤 일괄 수정.
+- 추가(같은 날): 밑그림 승인 → transfer_outfit 1회(10생성, f1·f5·f8·f12 입력). f5·f12 후보, f8은 뒤돌고 망치가 사라져 실패 → 사용자 선택으로 f8 로컬 합성(`02_keypose/compose_f8.py`, 층 L1~L5: f5 몸통 +3px·허벅지 3행 줄임, 승인 정지 후드, 자루, 망치 머리 윗면·앞면·쐐기, 팔). 핵심 3장 `02_keypose/candidates/`, 비교 `keyposes_compare_x6.png`. 2026-11-30 둘 다 승인(동·서 옆모습 유지). 공통 오류(초승달 없음, 망치 머리 무늬 없음)는 승인 뒤 일괄 수정.
 - 추가(같은 날): 사용자 핵심 3장 승인 → 공통 오류 일괄 수정(`02_keypose/fix_common.py`, 결과 `03_fixed/`, 원본 `candidates/` 유지): 초승달(승인 정지 9px)을 망토 청색 위에만, f5·f12 망치 머리를 승인 머리로 교체, 자루 색을 승인 색으로, f12는 자루 왼쪽 망토를 승인 정지에서 깔아 초승달 자리 확보. 3장 합쳐 16색·팔레트 밖 0. 수정본 승인 대기 → 다음은 사이 프레임.
-- 추가(같은 날): 사이 프레임 — f2·f3·f4·f11은 transfer_outfit 1회(10생성, job c298b8b8…) 후 `04_inbetween/fix_gen.py`(후드 안 얼굴 → 어둡게, 승인 망치 머리, 자루 색, 초승달), f6·f7·f9·f10은 `04_inbetween/make_local.py`(f8 층 이동·팔 다시 그림, f6은 f5+망토 끝 1px). 조립 `05_assembled/assemble.py` → `slab_smash_s_candidate_sheet.png` 832×64, 16색·팔레트 밖 0·알파 0/255, 여백 최소 4px. 13장 연결 승인 대기. 알려진 점: f2~f4 망토가 f1보다 넓고 안감이 어두움, f12 자루가 정지보다 3px 짧음.
-- 추가(같은 날): 사용자 지적 "옷이 모션 중 바뀜" → 확인 결과 출처마다 상의·바지·망토 안감이 달랐음. 사용자 결정으로 승인 정지 옷으로 통일: `06_unified/body_clean.py`(승인 정지에서 망치·팔을 좌표 상자로 지우고 메운 몸 + 지운 영역 마스크), `rebuild.py`(13장 = 같은 몸을 dy 이동 + 승인 망치 머리 + 자루·팔·손을 같은 규칙으로). 결과 `06_unified/slab_smash_s_unified_sheet.png`(832×64), 16색·팔레트 밖 0·알파 0/255, 여백 최소 4px. 05_assembled는 이전 후보로 보관. 승인 대기.
-- 추가(같은 날): 사용자 "망토 늘어남 부자연·움직임 기계적" → 망토 길이 고정(rebuild.py shift_body v2: 망토·몸통 함께 이동, 다리가 높이 흡수, v1은 frames_v1) 후 사용자 요청으로 PixelLab 수정: pixminimax 3구간(f1→f5, f5→f8, f8→f12, 각 4장·1생성, 끝 그림 = 옷 통일 핵심 자세). 조립 `07_pmm/assemble_pmm.py` → `slab_smash_s_pmm_sheet.png`, 16색·팔레트 밖 0·알파 0/255, 4px 이하 점 제거. 접촉이 f8(생성, 망토 퍼짐)으로, 승인 f8 자세는 f9로 감. 남은 문제: f11→f12 망치가 바닥에서 한 장 만에 세워짐. 승인 대기.
-- 추가(같은 날): 사용자 요청으로 구간 C 8장 재생성(pixminimax 1생성, job fec01b23…, `07_pmm/segC8/`) → 망치를 들어 왼쪽으로 돌려 세움. f10 = g4(들기), f11 = g6(비스듬히 세우는 중). 이전 조립은 `07_pmm/history_c4/`. 검사 통과(16색·알파·여백 4px). 승인 대기.
-- 추가(같은 날): 사용자 "팔 끊김·하체 늘어남 어색" → 핵심 자세 f5(몸 -3→-1, 팔뚝이 손에 끊김 없이)·f8(가슴 안 어두운 선 없앰) 수정(`06_unified/rebuild.py` frame3, v2 = frames_v2) → pixminimax 3구간 재생성(3생성, `07_pmm/v3/`). 구간 B가 버티기 직후 바로 접촉해서 **접촉 f8→f7**(0.58초). 이전 조립 `07_pmm/history_v2/`. 16색·알파·여백 4px 통과. 승인 대기.
+- 추가(같은 날): 사이 프레임 — f2·f3·f4·f11은 transfer_outfit 1회(10생성, job c298b8b8…) 후 `04_inbetween/fix_gen.py`(후드 안 얼굴 → 어둡게, 승인 망치 머리, 자루 색, 초승달), f6·f7·f9·f10은 `04_inbetween/make_local.py`(f8 층 이동·팔 다시 그림, f6은 f5+망토 끝 1px). 조립 `05_assembled/assemble.py` → `slab_smash_s_candidate_sheet.png` 832×64, 16색·팔레트 밖 0·알파 0/255, 여백 최소 4px. 13장 연결 2026-11-30 둘 다 승인(동·서 옆모습 유지). 알려진 점: f2~f4 망토가 f1보다 넓고 안감이 어두움, f12 자루가 정지보다 3px 짧음.
+- 추가(같은 날): 사용자 지적 "옷이 모션 중 바뀜" → 확인 결과 출처마다 상의·바지·망토 안감이 달랐음. 사용자 결정으로 승인 정지 옷으로 통일: `06_unified/body_clean.py`(승인 정지에서 망치·팔을 좌표 상자로 지우고 메운 몸 + 지운 영역 마스크), `rebuild.py`(13장 = 같은 몸을 dy 이동 + 승인 망치 머리 + 자루·팔·손을 같은 규칙으로). 결과 `06_unified/slab_smash_s_unified_sheet.png`(832×64), 16색·팔레트 밖 0·알파 0/255, 여백 최소 4px. 05_assembled는 이전 후보로 보관. 2026-11-30 둘 다 승인(동·서 옆모습 유지).
+- 추가(같은 날): 사용자 "망토 늘어남 부자연·움직임 기계적" → 망토 길이 고정(rebuild.py shift_body v2: 망토·몸통 함께 이동, 다리가 높이 흡수, v1은 frames_v1) 후 사용자 요청으로 PixelLab 수정: pixminimax 3구간(f1→f5, f5→f8, f8→f12, 각 4장·1생성, 끝 그림 = 옷 통일 핵심 자세). 조립 `07_pmm/assemble_pmm.py` → `slab_smash_s_pmm_sheet.png`, 16색·팔레트 밖 0·알파 0/255, 4px 이하 점 제거. 접촉이 f8(생성, 망토 퍼짐)으로, 승인 f8 자세는 f9로 감. 남은 문제: f11→f12 망치가 바닥에서 한 장 만에 세워짐. 2026-11-30 둘 다 승인(동·서 옆모습 유지).
+- 추가(같은 날): 사용자 요청으로 구간 C 8장 재생성(pixminimax 1생성, job fec01b23…, `07_pmm/segC8/`) → 망치를 들어 왼쪽으로 돌려 세움. f10 = g4(들기), f11 = g6(비스듬히 세우는 중). 이전 조립은 `07_pmm/history_c4/`. 검사 통과(16색·알파·여백 4px). 2026-11-30 둘 다 승인(동·서 옆모습 유지).
+- 추가(같은 날): 사용자 "팔 끊김·하체 늘어남 어색" → 핵심 자세 f5(몸 -3→-1, 팔뚝이 손에 끊김 없이)·f8(가슴 안 어두운 선 없앰) 수정(`06_unified/rebuild.py` frame3, v2 = frames_v2) → pixminimax 3구간 재생성(3생성, `07_pmm/v3/`). 구간 B가 버티기 직후 바로 접촉해서 **접촉 f8→f7**(0.58초). 이전 조립 `07_pmm/history_v2/`. 16색·알파·여백 4px 통과. 2026-11-30 둘 다 승인(동·서 옆모습 유지).
 - 추가(같은 날): **사용자 승인** → 납품 `08_final/boss_servant19_slab_smash_s.png`, 바탕화면 `2026-11-23_servant19_slab_smash_s` 보관, README 작성.
 - 남은 일(Codex 인계, Unity 반영):
   | 항목 | 값 |
@@ -711,7 +711,7 @@
   | 타격 | 접촉 프레임 f7(인덱스 6) = 판정·석판 파편 효과 시작, 물은 그 직후 |
   남은 아트: 다른 3방향, 마른 현실 색 치환, 파편·물 효과(별도).
 - 추가(같은 날): 사용자 요청 "f6만 내려오는 중으로 교체" → pixminimax f5→f7(1생성, 번짐 실패), create_image_pro(10생성, 캐릭터가 캔버스를 채워 크기 불일치) 탈락 → 사용자 선택 로컬 합성(`09_f6_fix/make_f6.py`, rebuild 규칙 그대로, 손을 후드 아래로 둔 v2). 교체 후보 `09_f6_fix/boss_servant19_slab_smash_s_f06.png`(64×64, 16색·알파 0/255·여백 7px). 08_final 시트는 아직 교체 안 함 — 승인 후 교체.
-- 추가(같은 날): 사용자 "망토 흔들림 어색" → f7 날개처럼 수평으로 들림·f9 뚝 떨어짐·f10 조각남 확인 → 사용자 선택 로컬 망토 곡선(`10_cape_curve/cape_curve.py`): f6~f10 망토만 승인 정지 망토층으로 교체, 들림 2·5·3·-1·0px, 벌어짐 0·3·1·0·0px, 6px 이하 조각 제거. 결과 `10_cape_curve/frames/`·`slab_smash_s_cape_sheet.png`(새 f6 포함). 16색·알파·여백 통과. 08_final 교체는 승인 대기.
+- 추가(같은 날): 사용자 "망토 흔들림 어색" → f7 날개처럼 수평으로 들림·f9 뚝 떨어짐·f10 조각남 확인 → 사용자 선택 로컬 망토 곡선(`10_cape_curve/cape_curve.py`): f6~f10 망토만 승인 정지 망토층으로 교체, 들림 2·5·3·-1·0px, 벌어짐 0·3·1·0·0px, 6px 이하 조각 제거. 결과 `10_cape_curve/frames/`·`slab_smash_s_cape_sheet.png`(새 f6 포함). 16색·알파·여백 통과. 08_final 교체는 2026-11-30 둘 다 승인(동·서 옆모습 유지).
 - 추가(같은 날): 사용자 "망토 뒤에 손잡이 남았나?" → 원인: 승인 정지에서 팔을 지운 자리(x26~30, y36~38)를 가로로 채워 어두운 띠·갈색 조각이 남음 → `body_clean.py` 3차(아래 망토로 세로 채움) → rebuild·assemble_pmm·make_f6 다시 실행, cape_curve에서 f2~f4·f11도 같은 망토로 교체(생성본 망토 속 띠 제거). 이전 상태 `10_cape_curve/history_before_dash/`.
 - 추가(같은 날): 사용자 결정 "초승달은 망토 뒷면, 남쪽에선 숨김" → 13장 모두 초승달을 주변 망토색으로 메움(cape_curve.py hide_moon, 이전 `history_with_moon/`). 승인 남쪽 정지 PNG(05·06 폴더)에는 아직 초승달 있음 → 게임 idle과 f1이 다름, 정지 그림 수정 여부 결정 대기.
 - 추가(같은 날): 사용자 "망토 이제 튀어나올 필요 없으니 줄여줘" → cape_curve.py trim_left: 망토 왼쪽 아래 불룩한 부분을 경계 x29(어깨~y35)→x27(y50)로 잘라 오른쪽과 비슷하게, 13장 모두 같은 망토층 사용(f1·f13 포함). 이전 `10_cape_curve/history_wide_cape/`. 16색·알파 통과. f1·f13이 이제 승인 남쪽 정지 PNG(넓은 망토+초승달)와 다름 → 정지 그림 수정 여부 결정 대기.
@@ -788,3 +788,44 @@
 - 추가(11/29): 자루 찍기 지형을 시간 지나도 유지(13초 후 복귀 삭제, 역행으로만 복원)
 - 남은 일: 기획 문서의 대사 언급은 그대로. `PersistentState.lastDeathBoss`는 이제 쓰는 곳 없음(저장 호환 때문에 둠)
 - 바꾼 파일: `Assets/Scripts/Core/GameFlow.cs`, `Assets/Scripts/UI/GameUI.cs`, `Assets/Scripts/UI/StartingPowerUI.cs`(이름 변경), `CLAUDE.md`, 삭제 파일 위 목록
+
+## 2026-11-30 일반방 몹 2종 idle 남쪽
+- 한 일: 물통 시종·돌 궁수 남쪽 정지(create_image_pro 48px, 3회 30생성) → 물통 07(바깥 외곽선 제거)·궁수 v2 00(파수꾼 남청 팔레트, 활 끝 2px 자름) 선택, 피벗 (24,43), idle 4프레임 300·200·300·200ms(어깨→허리 1px, 발·활 고정)
+- 남은 일: 남쪽 idle 승인 → 동·서·북 3방향, 19시 시종 패턴 종류 사용자 답 대기
+- 바꾼 파일: ArtSource/PixelLab/Enemy_WaterCarrier/, ArtSource/PixelLab/Enemy_StoneArcher/
+- 추가(같은 날): 남쪽 idle 수정(머리·상체 동시 1px) 후 승인 → rotate_image 2회(2생성)로 동·서·북, 남쪽 팔레트로 맞춤·피벗 24,43·같은 idle. 4방향 시트 `*_idle_4dir_sheet.png`(행 s·e·w·n, 열 f1~f4). 2026-11-30 둘 다 승인(동·서 옆모습 유지). 궁수 동쪽은 활이 몸 뒤로 거의 가려짐, 물통 동쪽은 물통이 안 보임, 궁수 서쪽 37px(1px 초과).
+
+## 2026-11-30 (Claude Code) 19시 시종 두 손 내려찍기 남쪽 + 눈빛·흡수·달·바닥 깨짐, 지형 전환 Codex 인계
+- 한 일: 96px 자루 찍기(동·서·북 15장 후보 `30_scale96/07_butt_tap_ewn/04_candidate`, 미승인 보관) 대신 **두 손 내려찍기**로 교체(사용자 결정). 남쪽 = PixelLab pixminimax 1회(128 캔버스, 3생성) → 손질(먼지·16색·망치 머리 회색·점프 빼기·몸 늘어남 3px로·외곽선 0·각반 2px). 흡수 동작 pixminimax 1회(1생성). 십자 눈빛 2색·북쪽 달 0~5단계는 직접 그림. 물 흡수 효과·바닥 깨짐 효과는 pixelfx로 새로 작성(`Tools/pixelfx/vendor/src/fx/water/hammer-absorb.js`, `impacts/floor-break-topdown.js`).
+- 승인: 남쪽 내려찍기 21장, 흡수 7장, 눈빛, 달 0~5, 물 흡수 효과, 바닥 깨짐 효과.
+- **사용자 결정(11/30): 내려찍기는 항상 남쪽을 보고 한다** → 동·서·북 내려찍기 그림은 만들지 않음(생성 12회 절약).
+- 납품 폴더: `ArtSource/PixelLab/Boss_Servant19/30_scale96/08_overhead_slam_s/08_final/`
+
+| 자산 | 파일 | 크기·장 수 | 피벗·좌표 | 재생 |
+|---|---|---|---|---|
+| 내려찍기 남쪽 | `boss_servant19_overhead_slam_s128.png`, `frames/f01~f21` | 128×128 × 21 (2688×128) | 발 바닥 (64,122) 부근, 망치 접촉 (65,124) | 12fps 1회, **접촉 = f12(인덱스 11)** |
+| 흡수 동작(물 찍었을 때만) | `absorb/boss_servant19_slam_absorb_s128.png` | 128×128 × 7 | 같음 | f17 다음에 끼워 재생 → 이어서 f18~f21. 마른 땅이면 건너뜀 |
+| 눈빛 | `eye_glint/fx_servant19_eye_glint_{water,earth}.png` | 17×17 × 8 | 가운데 (8,8)을 `glint_anchor_s.txt`의 장별 좌표에 | 12fps, 내려찍기 f3~f10. 색 = 찍은 뒤 될 지형(마른 땅을 찍으면 water, 물을 찍으면 earth) |
+| 물 흡수 효과 | `absorb_fx/fx_servant19_absorb_water.png/.json` | 96×48 × 8(앞 7장 사용) | json `meta.pixelfx.pivot` (48,34) → 캐릭터 (65,124) | 흡수 a1과 같이 시작 |
+| 북쪽 달 | `moon_fill_n/moon_fill_n_{0..5}.png` | 96×96 겹침 | 96 북쪽 정지·idle과 같은 좌표 | 물 흡수 1회 = 1단계, 5 = 꽉 참(특수 패턴 = 즉사기, 내용 미정). 북쪽에서만 보임 |
+| 바닥 깨짐 효과 | `floor_break_fx/fx_servant19_floor_break.png/.json` | 128×64 × 10(앞 9장) | pivot (64,40) → 망치 접촉점 | 물이 아닌 땅을 찍었을 때 f12에 시작 |
+
+- 주의: 흡수 효과·바닥 깨짐 효과 시트는 캐릭터 뒤(웅덩이·금)와 앞(물줄기·조각·먼지)이 한 장에 합쳐져 있음. 앞에 보여야 하면 pixelfx `drawBack`/`draw`를 나눠 두 시트로 다시 내보내야 함(Claude가 할 수 있음).
+- **Codex 인계 — 지형 전환을 부드럽게(사용자 승인 계획, 새 그림 없음)**
+
+| 대상 | 위치 | 할 일 | 값 | 확인할 동작 |
+|---|---|---|---|---|
+| `BranchingBoss.cs` | `DrawPatches`(509행 부근) | 지금은 패치가 바뀌면 전부 지우고 한 번에 다시 깖 → **새로 생긴 패치(마지막)만** 칸마다 전환. 찍은 지점에서 가까운 칸부터 시작(거리에 비례한 지연) | 전체 약 0.6초 | 접촉 순간 찍은 자리부터 바깥으로 지형이 번짐 |
+| 칸 하나의 전환 | 새 타일 SpriteRenderer | 반투명 말고 4×4 Bayer 디더 마스크로 25→50→75→100% (픽셀아트 유지). 셰이더나 마스크 텍스처 4장 중 편한 쪽 | 단계당 약 0.06초 | 확대 화면에서 체크 패턴으로 드러남 |
+| 역행 | 패치가 사라질 때 | 같은 방식으로 거꾸로(바깥→가운데 또는 같은 순서, 선택) | 같은 시간 | 역행 때 지형이 번지며 되돌아감 |
+| 판정 | `TerrainBelow` | 바꾸지 않음: 칸 지형 값은 전환 시작 순간 바로 바뀜 | — | 기존 BranchingBossTests 그대로 통과 |
+| 밸런스 | `CombatBalance` | 전환 시간(퍼지는 속도)을 인스펙터 값으로 | 기본 0.6초 | Tools/전투 밸런스 열기에서 조절 |
+| 방향 | 내려찍기 패턴 | 예고 시작부터 끝까지 **항상 남쪽 그림**(플레이어 방향으로 돌지 않음) | — | 어느 쪽에 플레이어가 있어도 남쪽 내려찍기 재생 |
+
+- 남은 일: 게임 반영(Codex: 내려찍기 128 캔버스·접촉 f12로 패턴 타이밍 변경, 흡수 분기, 눈빛·달·효과), 즉사기 내용.
+- 바꾼 파일: `ArtSource/PixelLab/Boss_Servant19/30_scale96/07_butt_tap_ewn/`, `08_overhead_slam_s/`, `09_moon_fill_n/`(새 폴더), `Tools/pixelfx/vendor/src/fx/water/hammer-absorb.js`, `Tools/pixelfx/vendor/src/fx/impacts/floor-break-topdown.js`(새 파일)
+
+## 2026-12-07 — 세네트 판 방향 전환·판 에셋 연결 (Claude)
+- 한 일: 전투 단순 문제를 방향성 부재로 정리, 세네트 판 진행·피로도·끝 칸 보스 방향을 `Docs/Design/SenetBoardPivot_Handoff.md`로 Codex 인계. Codex 구현 후 에디터 연결: `Assets/Data/Progression/SenetBoard_Test31.asset`(31칸, 2~6 Dry·7~11 Combat·31 Boss, Fatigue Per Turn 1) → VerticalSlice/GameFlow `senetBoards[0]`, 씬 저장. EditMode 42/42 통과(Unity MCP), 판 화면은 사용자가 확인.
+- 남은 일: 인계서 [미결] 4개(전투 방식, 시종이 판을 짜는 설정, 수치, 일반 방 처리). Boss Count 3인데 판 1개라 첫 보스 뒤 바로 Cleared.
+- 바꾼 파일: `Docs/Design/SenetBoardPivot_Handoff.md`(새), `Assets/Data/Progression/SenetBoard_Test31.asset`(새), `Assets/Scenes/VerticalSlice.unity`, `AGENTS.md`(6절 검증 문구), `CLAUDE.md`(역할), `.claude/skills/sprite-stacking/`(삭제)

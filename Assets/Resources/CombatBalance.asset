@@ -12,6 +12,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d32f50b8a9c6cd498027737d6e3d281, type: 3}
   m_Name: CombatBalance
   m_EditorClassIdentifier: Assembly-CSharp::CombatBalance
+  senetTime:
+    timeCap: 60
+    startTime: 5
+    advantageTime: 20
+    moveCost: 1
+    shardTime: 3
+    puzzleTime: 5
+    purifyMultiplier: 2
+    combatWinTime: 5
+    shopDiscount: 0.3
+    skillBookPrice: 10
+    relicPrice: 8
+    relicDamageReduction: 1
+    shopCell: 15
+    gateTurnLimit: 15
+    gateAdvantageTime: 5
+    waterPaintInterval: 2
+    dryArrivalTurn: 8
+    dryAbsorbPerTurn: 1
+  servantDuel:
+    flowingHp: 10
+    flowingDamage: 3
+    dryHp: 8
+    dryDamage: 2
+    dryDamagePerWater: 1
+    moonMax: 10
+    moonPerTurn: 1
+    moonPerWaterTile: 1
+    stealAmount: 2
+    stealLockTurns: 3
+    minFlowingTargetChance: 0.2
+    maxFlowingTargetChance: 0.8
+    sunStrikeCost: 3
+    sunStrikeMultiplier: 2
+    veilCost: 2
   player:
     maxHp: 100
     hitInvincibleTime: 0.8
@@ -43,6 +78,7 @@ MonoBehaviour:
     comboWindow: 0.35
     inputBuffer: 0.15
     comboFps: 16
+  poolHealPerSecond: 0.02
   sentinel:
     maxHp: 40
     slashDamage: 8
@@ -57,47 +93,36 @@ MonoBehaviour:
     maxHp: 300
     walkSpeed: 1
     keepDistance: 2.5
-    strikeInterval: 3
-    strikeWindup: 1.2
-    strikeReveal: 0.4
-    strikeDamage: 25
-    strikeRadius: 5
-    strikeAngle: 60
-    strikeSeparation: 50
-    shotInterval: 2.5
-    shotSpeed: 7
-    shotDamage: 12
-    shotSize: 0.5
-    shotMaxDistance: 18
+    patternInterval: 1.3
+    patternWindup: 1.1
+    branchReveal: 0.65
+    executionTime: 0.22
+    recovery: 0.55
+    crescentWindup: 0.65
+    crescentRadius: 3.2
+    crescentAngle: 110
+    crescentDamage: 16
+    dashLength: 7
+    dashWidth: 1.3
+    dashDuration: 0.35
+    dashSeparation: 30
+    dashDamage: 20
+    sprayRadiusPixels: 6
+    sprayApproachTime: 3
+    waterDamage: 14
+    earthDamage: 10
+    earthSlowTime: 2
+    earthMoveMultiplier: 0.7
     cloneHpRatio: 0.5
-    cloneInterval: 12
     cloneFirstDelay: 2
-    cloneDuration: 4
     cloneOffset: 4
-    slamWindup: 1
-    slamReveal: 0.4
-    slamRadius: 2
-    slamDamage: 20
-    mergeWarning: 0.8
-    mergeRadius: 3
-    mergeDamage: 20
-    terrainHpSteps:
-    - 0.75
-    - 0.5
-    - 0.25
-    waterShare:
-    - 0.25
-    - 0.3
-    - 0.3
-    - 0.35
-    dryShare:
-    - 0.25
-    - 0.25
-    - 0.3
-    - 0.35
-    expandWarning: 1.5
-    waterSpeedMultiplier: 0.8
-    dryDamagePerSecond: 0.03
+    staffStrikeDamage: 16
+    terrainSpreadTime: 0.6
+    staffStrikeSize: {x: 4, y: 4}
+    patchDuration: 13
+    dryMoveMultiplier: 0.8
+    waterMoveMultiplier: 0.7
+    waterOutgoingDamage: 0.5
   accumulationBoss:
     maxHp: 300
     stackInterval: 1.5
