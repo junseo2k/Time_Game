@@ -21,7 +21,8 @@ public class ServantDuelTests
         maxFlowingTargetChance = 0.8f,
         sunStrikeCost = 3,
         sunStrikeMultiplier = 2,
-        veilCost = 2
+        veilCost = 2,
+        dryJoinTurn = 1
     };
 
     static ServantDuel NewDuel(CombatBalance.ServantDuelStats stats = null, int minutes = 30, int startMoon = 0,
@@ -161,5 +162,22 @@ public class ServantDuelTests
     public void StartingWithNoTimeIsDefeat()
     {
         Assert.That(NewDuel(minutes: 0).Outcome, Is.EqualTo(DuelOutcome.Defeat));
+    }
+
+    [Test]
+    public void DryServantJoinsOnTheConfiguredTurn()
+    {
+        var stats = Stats();
+        stats.dryJoinTurn = 2;
+        var duel = NewDuel(stats);
+
+        Assert.That(duel.DryJoined, Is.False);
+        Assert.That(duel.Attack(DuelTarget.Dry, 1), Is.False);
+        duel.ServantsTurn(DryTargetsPlayer);
+        Assert.That(duel.Time.Minutes, Is.EqualTo(27), "1턴에는 흐르는 시종만 공격");
+        Assert.That(duel.DryJoined, Is.True);
+        Assert.That(duel.Attack(DuelTarget.Dry, 1), Is.True);
+        duel.ServantsTurn(DryTargetsPlayer);
+        Assert.That(duel.Time.Minutes, Is.EqualTo(22));
     }
 }

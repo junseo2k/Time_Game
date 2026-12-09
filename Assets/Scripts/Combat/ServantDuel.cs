@@ -21,6 +21,9 @@ public sealed class ServantDuel
     // 빼앗은 뒤 플레이어만 공격하는 남은 턴
     public int StealLock { get; private set; }
     public bool VeilActive { get; private set; }
+    // 결전 턴(1부터). 마른 시종은 dryJoinTurn 턴에 참전한다
+    public int Round { get; private set; } = 1;
+    public bool DryJoined => Round >= stats.dryJoinTurn;
     public bool HasSunStrike { get; }
     public bool HasVeil { get; }
     public int DamageReduction { get; }
@@ -51,6 +54,8 @@ public sealed class ServantDuel
     }
 
     public bool IsAlive(DuelTarget target) => (target == DuelTarget.Flowing ? FlowingHp : DryHp) > 0;
+    // 공격할 수 있는 대상: 살아 있고, 마른 시종이면 참전한 뒤
+    public bool CanTarget(DuelTarget target) => IsAlive(target) && (target == DuelTarget.Flowing || DryJoined);
 
     // 기본 공격: 무료. 막대기 수(1~5)만큼 피해, 4개가 모두 같은 면이면 2배
     public static int StickDamage(int faceMask) =>
@@ -63,7 +68,7 @@ public sealed class ServantDuel
 
     public bool SunStrike(DuelTarget target, int faceMask)
     {
-        if (IsOver || !CanSunStrike || !IsAlive(target)) return false;
+        if (IsOver || !CanSunStrike || !CanTarget(target)) return false;
         Time.TrySpend(stats.sunStrikeCost);
         return Strike(target, StickDamage(faceMask) * stats.sunStrikeMultiplier, "태양 일격");
     }
@@ -79,7 +84,7 @@ public sealed class ServantDuel
 
     bool Strike(DuelTarget target, int damage, string name)
     {
-        if (IsOver || !IsAlive(target)) return false;
+        if (IsOver || !CanTarget(target)) return false;
         if (target == DuelTarget.Flowing) FlowingHp = Math.Max(0, FlowingHp - damage);
         else DryHp = Math.Max(0, DryHp - damage);
         log.Add($"{name}: {(target == DuelTarget.Flowing ? "흐르는 시종" : "마른 시종")}에게 {damage}");
@@ -99,7 +104,10 @@ public sealed class ServantDuel
     {
         if (IsOver) return;
         FlowingTurn();
-        if (!IsOver) DryTurn(dryTargetRoll);
+        if (!IsOver && DryJoined) DryTurn(dryTargetRoll);
+        if (IsOver) return;
+        Round++;
+        if (Round == stats.dryJoinTurn) log.Add("마른 시종이 물을 찾아 결전에 끼어들었다");
     }
 
     void FlowingTurn()

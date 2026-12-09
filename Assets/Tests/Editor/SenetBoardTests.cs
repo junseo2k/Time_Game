@@ -118,7 +118,8 @@ public class SenetBoardTests
     {
         moveCost = 1,
         waterPaintInterval = 1000,
-        dryArrivalTurn = 1000,
+        absorbStartTurn = 1000,
+        floodInterval = 1000,
         shopCell = 1000
     };
 
@@ -209,12 +210,12 @@ public class SenetBoardTests
     }
 
     [Test]
-    public void FlowingServantPaintsShardAwayAndDryServantAbsorbsIt()
+    public void FlowingServantPaintsShardAwayThenAbsorbsItIntoDryFloor()
     {
         var stats = QuietStats();
         stats.waterPaintInterval = 1;
-        stats.dryArrivalTurn = 2;
-        stats.dryAbsorbPerTurn = 1;
+        stats.absorbStartTurn = 2;
+        stats.absorbPerTurn = 1;
         var board = NewBoard(new[]
         {
             SenetCell.Empty, SenetCell.Puzzle, SenetCell.Puzzle, SenetCell.Puzzle, SenetCell.TimeShard, SenetCell.Boss
@@ -223,13 +224,74 @@ public class SenetBoardTests
         board.TakeTurn(1);
         Assert.That(board.CellAt(4), Is.EqualTo(SenetCell.Water));
         Assert.That(board.PaintedCells, Has.Count.EqualTo(1));
-        Assert.That(board.DryServantArrived, Is.False);
+        Assert.That(board.Absorbing, Is.False);
 
         board.TakeTurn(1);
-        Assert.That(board.DryServantArrived, Is.True);
-        Assert.That(board.DryWater, Is.EqualTo(1));
+        Assert.That(board.Absorbing, Is.True);
+        Assert.That(board.AbsorbedWater, Is.EqualTo(1));
         Assert.That(board.PaintedCells, Is.Empty);
-        Assert.That(board.CellAt(4), Is.EqualTo(SenetCell.Empty));
+        Assert.That(board.CellAt(4), Is.EqualTo(SenetCell.Dry));
+    }
+
+    [Test]
+    public void FloodRisesFromTheFirstCellAndWashesShardsAway()
+    {
+        var stats = QuietStats();
+        stats.floodInterval = 2;
+        stats.floodStep = 2;
+        var board = NewBoard(new[]
+        {
+            SenetCell.Empty, SenetCell.TimeShard, SenetCell.Puzzle, SenetCell.TimeShard, SenetCell.Puzzle,
+            SenetCell.Empty, SenetCell.Empty, SenetCell.Empty, SenetCell.Empty, SenetCell.Boss
+        }, stats);
+
+        board.TakeTurn(3);
+        Assert.That(board.FloodLevel, Is.EqualTo(0));
+        board.TakeTurn(3);
+        Assert.That(board.FloodLevel, Is.EqualTo(2));
+        Assert.That(board.LastFloodLevel, Is.EqualTo(0));
+        Assert.That(board.IsFlooded(1), Is.True);
+        Assert.That(board.IsFlooded(2), Is.False);
+        Assert.That(board.CellAt(1), Is.EqualTo(SenetCell.Empty), "잠긴 시간 조각은 사라짐");
+        Assert.That(board.CellAt(3), Is.EqualTo(SenetCell.TimeShard));
+    }
+
+    [Test]
+    public void ServantActionsOfTheTurnAreRecordedForTheBoardScreen()
+    {
+        var stats = QuietStats();
+        stats.waterPaintInterval = 1;
+        stats.absorbStartTurn = 2;
+        stats.absorbPerTurn = 1;
+        var board = NewBoard(new[]
+        {
+            SenetCell.Empty, SenetCell.Puzzle, SenetCell.Puzzle, SenetCell.Puzzle, SenetCell.TimeShard, SenetCell.Boss
+        }, stats);
+
+        board.TakeTurn(1);
+        Assert.That(board.LastPainted, Is.EqualTo(4));
+        Assert.That(board.LastPaintedBefore, Is.EqualTo(SenetCell.TimeShard));
+        Assert.That(board.LastAbsorbed, Is.Empty);
+
+        board.TakeTurn(1);
+        Assert.That(board.LastPainted, Is.EqualTo(-1));
+        Assert.That(board.LastAbsorbed, Is.EqualTo(new[] { 4 }));
+    }
+
+    [Test]
+    public void TurnWithoutServantActionClearsTheRecord()
+    {
+        var stats = QuietStats();
+        stats.waterPaintInterval = 1;
+        var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Puzzle, SenetCell.Empty, SenetCell.Boss }, stats);
+
+        board.TakeTurn(1);
+        Assert.That(board.LastPainted, Is.EqualTo(2));
+
+        board.TakeTurn(15);
+        Assert.That(board.Encounter, Is.EqualTo(SenetCell.Boss));
+        Assert.That(board.LastPainted, Is.EqualTo(-1));
+        Assert.That(board.LastAbsorbed, Is.Empty);
     }
 
     [Test]

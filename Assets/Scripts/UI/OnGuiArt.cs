@@ -9,6 +9,14 @@ public static class OnGuiArt
     public const string StickSpin = "obj_senet_stick_spin";
 
     static readonly Dictionary<string, Texture2D> strips = new();
+    static Font pixelFont;
+
+    // 판·전투 OnGUI 화면 글꼴을 도트 글꼴 Galmuri11(원래 크기 12px)로. 각 OnGUI 맨 앞에서 부른다
+    public static void UsePixelFont()
+    {
+        if (!pixelFont) pixelFont = Resources.Load<Font>("Fonts/Galmuri11");
+        if (pixelFont && GUI.skin.font != pixelFont) GUI.skin.font = pixelFont;
+    }
 
     // 같은 이름의 .aseprite가 함께 있어 Resources.Load가 PNG 스트립이 아닌 텍스처를 줄 수 있다
     public static Texture2D Strip(string resource)

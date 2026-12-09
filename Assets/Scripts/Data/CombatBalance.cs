@@ -24,8 +24,12 @@ public class CombatBalance : ScriptableObject
         [Tooltip("관문 진입 제한 턴")] [Min(1)] public int gateTurnLimit = 15;
         [Tooltip("관문 어드밴티지 등급의 추가 시간(분)")] [Min(0)] public int gateAdvantageTime = 5;
         [Tooltip("흐르는 시종이 물 장판을 까는 주기(턴)")] [Min(1)] public int waterPaintInterval = 2;
-        [Tooltip("마른 시종이 판에 나타나는 턴")] [Min(1)] public int dryArrivalTurn = 8;
-        [Tooltip("마른 시종이 턴마다 흡수하는 물 장판 수")] [Min(0)] public int dryAbsorbPerTurn = 1;
+        [Tooltip("흐르는 시종이 물 장판을 흡수하기 시작하는 턴. 흡수한 칸은 마른 바닥이 된다")]
+        [UnityEngine.Serialization.FormerlySerializedAs("dryArrivalTurn")] [Min(1)] public int absorbStartTurn = 8;
+        [Tooltip("흐르는 시종이 턴마다 흡수하는 물 장판 수")]
+        [UnityEngine.Serialization.FormerlySerializedAs("dryAbsorbPerTurn")] [Min(0)] public int absorbPerTurn = 1;
+        [Tooltip("수로 특성 '수위 상승': 수위가 오르는 주기(턴)")] [Min(1)] public int floodInterval = 4;
+        [Tooltip("수위가 한 번 오를 때 잠기는 칸 수(1칸부터 차례로)")] [Min(0)] public int floodStep = 2;
     }
 
     // Docs/Design/SenetBoardBossDesign.md 5-1절. 19시 흐르는 시종 · 마른 시종 턴제 결전
@@ -40,6 +44,8 @@ public class CombatBalance : ScriptableObject
         [Tooltip("달(물 게이지) 최대. 다 차면 즉사기")] [Min(1)] public int moonMax = 10;
         [Tooltip("흐르는 시종이 결전 중 매 턴 흡수하는 물")] [Min(0)] public int moonPerTurn = 1;
         [Tooltip("결전 돌입 때 남은 물 장판 1개당 달")] [Min(0)] public int moonPerWaterTile = 1;
+        [Tooltip("결전 돌입 때 수위에 잠긴 칸 몇 개당 달 +1")] [Min(1)] public int floodedCellsPerMoon = 2;
+        [Tooltip("마른 시종이 참전하는 결전 턴(1 = 처음부터)")] [Min(1)] public int dryJoinTurn = 2;
         [Tooltip("마른 시종이 한 번에 빼앗는 물. 3턴 흡수량보다 작아야 달이 결국 참")] [Min(0)] public int stealAmount = 2;
         [Tooltip("빼앗은 뒤 플레이어만 공격하는 턴")] [Min(0)] public int stealLockTurns = 3;
         [Range(0f, 1f)] public float minFlowingTargetChance = 0.2f;

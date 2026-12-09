@@ -1412,6 +1412,12 @@ MonoBehaviour:
   throwSeconds: 0.7
   resultHoldSeconds: 0.4
   stepSeconds: 0.22
+  tapFps: 14
+  impactFps: 12
+  absorbSeconds: 1.1
+  floodSeconds: 0.8
+  liftPerCell: 2
+  baseFace: 6
 --- !u!1 &2006772457
 GameObject:
   m_ObjectHideFlags: 0

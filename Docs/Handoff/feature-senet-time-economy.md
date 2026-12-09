@@ -41,3 +41,30 @@
 - 새 파일: `Assets/Scripts/Combat/MobDuel.cs`, `Assets/Scripts/UI/MobDuelUI.cs`, `Assets/Scripts/UI/OnGuiArt.cs`, `Assets/Scripts/Editor/MissingScriptCleaner.cs`, `Assets/Tests/Editor/MobDuelTests.cs`, `Assets/Resources/Art/FX/fx_sword_clash.*`, `Assets/Resources/Art/obj_senet_stick_*.png`, `ArtSource/PixelFX/impacts/sword-clash.js`, `ArtSource/PixelLab/Senet_Sticks/`, `Docs/QA/2026-12-08_turn_based_combat.md`
 - 수정: `GameFlow.cs`, `ServantDuel.cs`, `CombatBalance.cs`, `SenetBoard.cs`, `RunState.cs`, `SoundPlayer.cs`, `FxPlayer.cs`, `ServantDuelUI.cs`, `SenetBoardUI.cs`, `FlowDebugUI.cs`, `ResultUI.cs`, `ChapterDialogue.cs`, `GameUI.cs`, `UIWiring.cs`, `SceneWiring.cs`, `SenetFlowDebugMenu.cs`, `ClockTests.cs`, `SenetBoardTests.cs`, `VerticalSlice.unity`, `AGENTS.md`
 - 삭제: 실시간 전투 스크립트·테스트(위 "한 일"), `Docs/Design/SolarCoreSpec.md`, `Docs/Test/SolarCoreTestGuide.md`
+
+## 2026-12-09 · Claude Code
+
+### 한 일
+- 접근 판에 19시 시종 표시: 26번째 칸(관문) 왼쪽 = 흐르는 시종(물빛), 오른쪽 = 마른 시종(마른빛, 8턴부터). 결전 화면과 같은 색 입히기.
+- 행동한 턴에만 망치 찍기(`boss_branching_tap_s`, 14fps, 접촉 f8)를 재생한다. 대상 칸은 접촉 장에서 바뀌고, 순서는 말 이동 → 흐르는 시종 → 마른 시종. 쉬는 턴에도 재생하고, 재생 중에는 던지기 버튼을 막는다.
+- `SenetBoard`에 이번 턴 기록(LastPainted·LastPaintedBefore·LastAbsorbed)만 추가. 규칙·수치 변경 없음. 테스트 2개 추가.
+- QA: `Docs/QA/2026-12-09_board_servants.md`
+
+### 남은 일
+- 망치 찍기가 판 크기에서 거의 안 보임 → 사용자 결정 "가"로 접촉 장에 대상 칸 타격 효과(dry/wet) 추가함. 효과도 10px 흙튀김이라 안 보여 → 사용자 결정 "나"로 판 칸용 pixelfx 효과 2종(`fx_board_water_paint`·`fx_board_water_drain`) 새로 만들어 교체, 칸 안 재생 확인.
+- 26칸 도착 순간 말·시종 겹침 화면 미확인.
+
+### 바꾼 파일
+- 수정: `Assets/Scripts/Progression/SenetBoard.cs`, `Assets/Scripts/UI/SenetBoardUI.cs`, `Assets/Tests/Editor/SenetBoardTests.cs`
+- 새 파일: `Docs/QA/2026-12-09_board_servants.md`, `Docs/QA/screens/board_servants_*.png`·`board_fx_*_sheet.png`, `Assets/Resources/Art/FX/fx_board_water_{paint,drain}.png·.json`, `ArtSource/PixelFX/water/board-{paint,drain}.js`
+
+## 2026-12-09 (2) 판 시종 개편·수위 상승·결전 참전
+- 한 일: 마른 시종을 판에서 빼고 결전 2턴째 참전(`ServantDuel.Round/DryJoined/CanTarget`, `dryJoinTurn`). 판 흡수는 흐르는 시종(8턴부터, 흡수 칸 → 마른 바닥, `AbsorbedWater` → 달). 수로 특성 수위 상승(`floodInterval 4`·`floodStep 2`·`floodedCellsPerMoon 2`). 판 화면 계단식(칸 번호↑ = 높음), 96px 시종 승인본(`boss_servant19_idle_s96`·`tap_s96`), 칠하기 효과에 돌바닥 균열·돌 조각, 흡수 물방울 포물선, 잠긴 칸 물 덮기. 기획서 4·5-1·7절 갱신. `dryArrivalTurn`·`dryAbsorbPerTurn`은 `FormerlySerializedAs`로 새 이름에 이어짐.
+- 결전 시작 달 7/10 → 사용자 결정으로 판에서 흡수한 물을 달에서 뺌(약 4 시작).
+- 남은 일: 초원 시작 화면(보류), 26칸 도착 겹침 화면 확인, 에셋 구매 검토.
+- 바꾼 파일: `SenetBoard.cs`, `ServantDuel.cs`, `GameFlow.cs`, `CombatBalance.cs`, `SenetBoardUI.cs`, `ServantDuelUI.cs`, `SenetFlowDebugMenu.cs`, `SenetBoardTests.cs`, `ServantDuelTests.cs`, `VerticalSlice.unity`, `Resources/Art/boss_servant19_{idle,tap}_s96.png`, `Resources/Art/FX/fx_board_water_paint.*`, `Tools/pixelfx/vendor/src/fx/water/board-paint.js`(+ArtSource 사본), `Docs/Design/SenetBoardBossDesign.md`
+
+## 2026-12-09 (3) 외부 무료 에셋 반영
+- 한 일: 후보 에셋 무료분을 `ArtSource/AssetCandidates/`(git 제외, README에 라이선스)에 받음. Galmuri11을 TMP(`Resources/Fonts/Galmuri11 SDF`)·IMGUI(`OnGuiArt.UsePixelFont`) 전체 글꼴로 교체. Torone 루프를 BGM으로(시작 선택=story, 판·상점=exploration-1, 몹 전투=combat, 결전=기존대로 멈춤). 메인 메뉴에 크레딧 버튼·패널(CC BY 표기). 가져오기 설정은 `Tools/외부 에셋` 메뉴.
+- 남은 일: 째깍 BGM이 생기면 Torone 임시곡 교체, UI 틀(9-slice) 적용 여부, 아이콘 구매 여부.
+- 바꾼 파일: `GameUI.cs`, `OnGuiArt.cs`, `SenetBoardUI.cs`, `ServantDuelUI.cs`, `MobDuelUI.cs`, `FlowDebugUI.cs`, `SoundPlayer.cs`, `MainMenuUI.cs`, `MenuPanels.cs`, `Editor/ExternalAssetSetup.cs`(새), `Resources/Fonts/Galmuri11.ttf`·`Galmuri11 SDF.asset`·`Galmuri_OFL.txt`, `Resources/Audio/bgm_{start,board,ch1}.ogg`, `.gitignore`

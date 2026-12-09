@@ -254,8 +254,10 @@ public class GameFlow : MonoBehaviour
 
         var duelStats = CombatBalance.Instance.servantDuel;
         if (Board.Grade == GateGrade.Advantage) Run.time.Add(TimeStats.gateAdvantageTime);
-        int startMoon = Board.AbsorbRemainingWater() * duelStats.moonPerWaterTile;
-        Duel = new ServantDuel(duelStats, Run.time, startMoon, Board.DryWater,
+        // 달 = 남은 장판 + 수위에 잠긴 칸. 판에서 흡수한 물은 칸을 말리는 데만 쓰고 달로 치지 않는다 (12/09)
+        int startMoon = Board.AbsorbRemainingWater() * duelStats.moonPerWaterTile
+            + Board.FloodLevel / duelStats.floodedCellsPerMoon;
+        Duel = new ServantDuel(duelStats, Run.time, startMoon, 0,
             OwnsBoardItem(BoardShopItem.SunStrike), OwnsBoardItem(BoardShopItem.Veil), RelicReduction);
         SetState(GameState.Duel);
         BossEntered?.Invoke();

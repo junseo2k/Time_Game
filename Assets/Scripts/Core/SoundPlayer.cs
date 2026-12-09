@@ -118,6 +118,7 @@ public class SoundPlayer : MonoBehaviour
         string want = flow.State switch
         {
             GameState.AdvantageSelect => "bgm_start",
+            GameState.Board or GameState.BoardShop => "bgm_board",
             GameState.MobIntro or GameState.MobDuel => "bgm_ch1",
             GameState.Cleared => "bgm_clear",
             _ => null, // 게임 오버: 페이드 아웃
@@ -156,7 +157,7 @@ public class SoundPlayer : MonoBehaviour
         if (fading != null) StopCoroutine(fading);
         to.Stop();
         to.volume = 0f;
-        var clip = name == "bgm_ch1" ? explorationBgm : name != null ? AssetLibrary.LoadClip(name) : null;
+        var clip = name == "bgm_ch1" && explorationBgm ? explorationBgm : name != null ? AssetLibrary.LoadClip(name) : null;
         to.clip = clip;
         to.loop = name != "bgm_clear";
         if (clip) to.Play();

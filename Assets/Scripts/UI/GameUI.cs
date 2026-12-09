@@ -16,7 +16,7 @@ public class GameUI : MonoBehaviour
         new GameObject("GameUI").AddComponent<GameUI>();
     });
 
-    const string FontPath = "Fonts/NotoSansKR-VariableFont_wght SDF";
+    const string FontPath = "Fonts/Galmuri11 SDF"; // 도트 글꼴 Galmuri(OFL), 12/09
 
     static readonly Color DefaultGold = new(1f, 0.82f, 0.35f);
     static readonly Color DefaultPanel = new(0.08f, 0.07f, 0.12f, 0.9f);

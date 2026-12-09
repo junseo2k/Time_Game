@@ -21,6 +21,7 @@ public class FlowDebugUI : MonoBehaviour
 
     void OnGUI()
     {
+        OnGuiArt.UsePixelFont();
         if (!visible || ChapterDialogue.IsShowing) return;
         GUI.depth = -40;
         GUILayout.BeginArea(new Rect(Screen.width - 310, 10, 300, 220), GUI.skin.box);

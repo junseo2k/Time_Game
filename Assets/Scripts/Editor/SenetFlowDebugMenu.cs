@@ -41,7 +41,7 @@ static class SenetFlowDebugMenu
     {
         var flow = Flow;
         if (!flow || flow.Duel == null) return;
-        flow.DuelAttack(flow.Duel.IsAlive(DuelTarget.Flowing) ? DuelTarget.Flowing : DuelTarget.Dry);
+        flow.DuelAttack(flow.Duel.CanTarget(DuelTarget.Flowing) ? DuelTarget.Flowing : DuelTarget.Dry);
     }
 
     [MenuItem(Root + "9 막대기 한 번 던지기 (연출 포함)")]

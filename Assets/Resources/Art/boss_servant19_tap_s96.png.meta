@@ -1,0 +1,663 @@
+fileFormatVersion: 2
+guid: 1c619700cb031884586f46704d7482b3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6877961948035843342
+    second: boss_servant19_tap_s96_0
+  - first:
+      213: -2727193417272475280
+    second: boss_servant19_tap_s96_1
+  - first:
+      213: -5913282457318023757
+    second: boss_servant19_tap_s96_2
+  - first:
+      213: 4566873157653838061
+    second: boss_servant19_tap_s96_3
+  - first:
+      213: 5227814092143479967
+    second: boss_servant19_tap_s96_4
+  - first:
+      213: -8256807513233557687
+    second: boss_servant19_tap_s96_5
+  - first:
+      213: 5883453167808835905
+    second: boss_servant19_tap_s96_6
+  - first:
+      213: -4774247577775179967
+    second: boss_servant19_tap_s96_7
+  - first:
+      213: 4171830537961049651
+    second: boss_servant19_tap_s96_8
+  - first:
+      213: 6339371198733255189
+    second: boss_servant19_tap_s96_9
+  - first:
+      213: 7870673103684114996
+    second: boss_servant19_tap_s96_10
+  - first:
+      213: 8645938064038015584
+    second: boss_servant19_tap_s96_11
+  - first:
+      213: -6736633718317767088
+    second: boss_servant19_tap_s96_12
+  - first:
+      213: 3875220101695479075
+    second: boss_servant19_tap_s96_13
+  - first:
+      213: -6263883729645129009
+    second: boss_servant19_tap_s96_14
+  - first:
+      213: -2274668946721454962
+    second: boss_servant19_tap_s96_15
+  - first:
+      213: -6087472529344513127
+    second: boss_servant19_tap_s96_16
+  - first:
+      213: -5033284588396077144
+    second: boss_servant19_tap_s96_17
+  - first:
+      213: -6292336942303100066
+    second: boss_servant19_tap_s96_18
+  - first:
+      213: -3860292089208702578
+    second: boss_servant19_tap_s96_19
+  - first:
+      213: -3286196050009119628
+    second: boss_servant19_tap_s96_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e05845363fd637f50800000000000000
+      internalID: 6877961948035843342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_1
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 071c0b94900172ad0800000000000000
+      internalID: -2727193417272475280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_2
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 10
+        width: 39
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bd920b5feccfeda0800000000000000
+      internalID: -5913282457318023757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_3
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 10
+        width: 39
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de83938c0fac06f30800000000000000
+      internalID: 4566873157653838061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_4
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 15
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9c4ef9f73dec8840800000000000000
+      internalID: 5227814092143479967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_5
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 10
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 947ffea205de96d80800000000000000
+      internalID: -8256807513233557687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_6
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 12
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14174e7fb7936a150800000000000000
+      internalID: 5883453167808835905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_7
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 16
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 147f0f08f177ebdb0800000000000000
+      internalID: -4774247577775179967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_8
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 10
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33e8b4e55c155e930800000000000000
+      internalID: 4171830537961049651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_9
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 12
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51286df8488f9f750800000000000000
+      internalID: 6339371198733255189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_10
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 16
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43a1058bc7f3a3d60800000000000000
+      internalID: 7870673103684114996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_11
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 10
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 062b3017cda8cf770800000000000000
+      internalID: 8645938064038015584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_12
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 12
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05620cd435ba282a0800000000000000
+      internalID: -6736633718317767088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_13
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32d1304962c87c530800000000000000
+      internalID: 3875220101695479075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_14
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc237247fe63219a0800000000000000
+      internalID: -6263883729645129009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_15
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e844e0905a0ce60e0800000000000000
+      internalID: -2274668946721454962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_16
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99bb874ccf3f48ba0800000000000000
+      internalID: -6087472529344513127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_17
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8af1437955e262ab0800000000000000
+      internalID: -5033284588396077144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_18
+      rect:
+        serializedVersion: 2
+        x: 1178
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e53c4f2a3e02da8a0800000000000000
+      internalID: -6292336942303100066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_19
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e89f67d2ccc7d6ac0800000000000000
+      internalID: -3860292089208702578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_servant19_tap_s96_20
+      rect:
+        serializedVersion: 2
+        x: 1370
+        y: 10
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4742ae08a161562d0800000000000000
+      internalID: -3286196050009119628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      boss_servant19_tap_s96_0: 6877961948035843342
+      boss_servant19_tap_s96_1: -2727193417272475280
+      boss_servant19_tap_s96_10: 7870673103684114996
+      boss_servant19_tap_s96_11: 8645938064038015584
+      boss_servant19_tap_s96_12: -6736633718317767088
+      boss_servant19_tap_s96_13: 3875220101695479075
+      boss_servant19_tap_s96_14: -6263883729645129009
+      boss_servant19_tap_s96_15: -2274668946721454962
+      boss_servant19_tap_s96_16: -6087472529344513127
+      boss_servant19_tap_s96_17: -5033284588396077144
+      boss_servant19_tap_s96_18: -6292336942303100066
+      boss_servant19_tap_s96_19: -3860292089208702578
+      boss_servant19_tap_s96_2: -5913282457318023757
+      boss_servant19_tap_s96_20: -3286196050009119628
+      boss_servant19_tap_s96_3: 4566873157653838061
+      boss_servant19_tap_s96_4: 5227814092143479967
+      boss_servant19_tap_s96_5: -8256807513233557687
+      boss_servant19_tap_s96_6: 5883453167808835905
+      boss_servant19_tap_s96_7: -4774247577775179967
+      boss_servant19_tap_s96_8: 4171830537961049651
+      boss_servant19_tap_s96_9: 6339371198733255189
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

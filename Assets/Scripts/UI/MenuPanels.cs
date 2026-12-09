@@ -48,6 +48,29 @@ public static class MenuPanels
         return rt.gameObject;
     }
 
+    // 외부 에셋 출처 표기(CC BY 조건). 새 외부 에셋을 넣으면 여기에 줄을 더한다
+    static readonly string[] CreditLines =
+    {
+        "음악: Chris \"Torone\" CB — Music Loops Pack 1: Dark Fantasy (CC BY)",
+        "torone.itch.io/music-loops-pack-1-dark-fantasy",
+        "",
+        "글꼴: Galmuri by Lee Minseo (SIL Open Font License 1.1)",
+        "github.com/quiple/galmuri",
+        "",
+        "효과음: Kenney (CC0), Sonniss GDC Game Audio Bundle",
+    };
+
+    public static GameObject BuildCredits(Transform parent, Action onBack)
+    {
+        var rt = GameUI.MakeRect("Credits", parent);
+        GameUI.Fill(rt);
+        GameUI.MakeTitle(rt, "크레딧");
+        var text = GameUI.MakeText(rt, string.Join("\n", CreditLines), 36f, Color.white);
+        GameUI.Place(text.rectTransform, Center, new Vector2(0f, 20f), new Vector2(1500f, 420f));
+        GameUI.MakeButton(rt, "뒤로", new Vector2(0f, -300f), new Vector2(420f, 90f), onBack);
+        return rt.gameObject;
+    }
+
     public static GameObject BuildQuitConfirm(Transform parent, Action onCancel)
     {
         var rt = GameUI.MakeRect("QuitConfirm", parent);

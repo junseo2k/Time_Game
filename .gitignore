@@ -45,3 +45,6 @@ TestResults-EditMode*
 
 # pixelfx 고정 버전 사본 (Tools/pixelfx/export.mjs가 받음)
 /Tools/pixelfx/vendor/
+
+# 외부 에셋 후보 (12/09, 용량 큼, git 제외)
+ArtSource/AssetCandidates/

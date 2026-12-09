@@ -26,6 +26,7 @@ public sealed class ServantDuelUI : MonoBehaviour
 
     void OnGUI()
     {
+        OnGuiArt.UsePixelFont();
         if (flow.State != GameState.Duel || flow.Duel == null) return;
         var duel = flow.Duel;
         int previousDepth = GUI.depth;
@@ -38,7 +39,7 @@ public sealed class ServantDuelUI : MonoBehaviour
         float half = (width - 12f) / 2f;
 
         GUI.Label(new Rect(x, y, width, 24),
-            $"19시의 관문   |   남은 시간 {duel.Time.Minutes} / {duel.Time.Cap}분   |   진입 {GradeText(flow.Board.Grade)}");
+            $"19시의 관문   |   남은 시간 {duel.Time.Minutes} / {duel.Time.Cap}분   |   진입 {GradeText(flow.Board.Grade)}   |   {duel.Round}턴");
 
         DrawStage(new Rect(x, y + 28, width, StageHeight), duel);
         y += StageHeight;
@@ -46,8 +47,12 @@ public sealed class ServantDuelUI : MonoBehaviour
         DrawServant(new Rect(x, y + 32, half, 150), "흐르는 시종 (이성 — 플레이어만 공격)", duel.FlowingHp, duel.FlowingMaxHp,
             FlowingColor, $"달 {duel.Moon} / {duel.MoonMax}   (다 차면 즉사기)", duel.Moon / (float)duel.MoonMax, MoonColor);
         string lockText = duel.StealLock > 0 ? $"   ·   갈망이 채워짐: {duel.StealLock}턴 동안 플레이어만" : "";
-        DrawServant(new Rect(x + half + 12, y + 32, half, 150), "마른 시종 (갈망 — 물 많은 쪽을 노림)", duel.DryHp, duel.DryMaxHp,
-            DryColor, $"빼앗은 물 {duel.DryWater}   ·   공격 {duel.DryAttackDamage}분{lockText}", 0f, MoonColor);
+        if (duel.DryJoined)
+            DrawServant(new Rect(x + half + 12, y + 32, half, 150), "마른 시종 (갈망 — 물 많은 쪽을 노림)", duel.DryHp, duel.DryMaxHp,
+                DryColor, $"빼앗은 물 {duel.DryWater}   ·   공격 {duel.DryAttackDamage}분{lockText}", 0f, MoonColor);
+        else
+            GUI.Box(new Rect(x + half + 12, y + 32, half, 150),
+                $"\n\n마른 시종이 물 냄새를 맡고 다가온다…\n{CombatBalance.Instance.servantDuel.dryJoinTurn}턴째에 참전");
 
         float buttonsY = y + 196;
         DrawAttackRow(new Rect(x, buttonsY, width, 36), "기본 공격 (무료)", true, flow.DuelAttack);
@@ -86,7 +91,7 @@ public sealed class ServantDuelUI : MonoBehaviour
         if (duel.IsAlive(DuelTarget.Flowing))
             OnGuiArt.DrawTinted(OnGuiArt.FeetRect(servant, new Vector2(stage.x + stage.width * 0.58f, groundY), servantScale, ServantFootY),
                 servant, frame, WaterTint);
-        if (duel.IsAlive(DuelTarget.Dry))
+        if (duel.DryJoined && duel.IsAlive(DuelTarget.Dry))
             OnGuiArt.DrawTinted(OnGuiArt.FeetRect(servant, new Vector2(stage.x + stage.width * 0.82f, groundY), servantScale, ServantFootY),
                 servant, frame + 3, DryTint);
     }
@@ -95,9 +100,9 @@ public sealed class ServantDuelUI : MonoBehaviour
     {
         var duel = flow.Duel;
         float half = (row.width - 12f) / 2f;
-        GUI.enabled = enabled && duel.IsAlive(DuelTarget.Flowing);
+        GUI.enabled = enabled && duel.CanTarget(DuelTarget.Flowing);
         if (GUI.Button(new Rect(row.x, row.y, half, row.height), $"{label} → 흐르는 시종")) act(DuelTarget.Flowing);
-        GUI.enabled = enabled && duel.IsAlive(DuelTarget.Dry);
+        GUI.enabled = enabled && duel.CanTarget(DuelTarget.Dry);
         if (GUI.Button(new Rect(row.x + half + 12, row.y, half, row.height), $"{label} → 마른 시종")) act(DuelTarget.Dry);
         GUI.enabled = true;
     }

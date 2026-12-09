@@ -52,6 +52,7 @@ public sealed class MobDuelUI : MonoBehaviour
 
     void OnGUI()
     {
+        OnGuiArt.UsePixelFont();
         if (flow.State != GameState.MobIntro && flow.State != GameState.MobDuel) return;
         int previousDepth = GUI.depth;
         GUI.depth = -20;

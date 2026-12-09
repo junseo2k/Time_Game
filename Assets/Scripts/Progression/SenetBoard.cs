@@ -10,6 +10,8 @@ public sealed class SenetBoard
     readonly CombatBalance.SenetTimeStats stats;
     readonly Random rng;
     readonly List<int> painted = new();
+    readonly List<int> lastAbsorbed = new();
+    readonly List<int> lastWashed = new();
     bool shopVisited;
 
     public TimeWallet Time { get; }
@@ -25,10 +27,20 @@ public sealed class SenetBoard
     public GateGrade Grade { get; private set; }
     public int BossIndex { get; }
     public int ShopIndex { get; }
-    public bool DryServantArrived => Turns >= stats.dryArrivalTurn;
-    // 마른 시종이 접근 판에서 흡수해 간 물
-    public int DryWater { get; private set; }
+    public bool Absorbing => Turns >= stats.absorbStartTurn;
+    // 흐르는 시종이 접근 판에서 흡수한 물 (결전 달로 이어짐)
+    public int AbsorbedWater { get; private set; }
+    // 수로 특성 '수위 상승': 0번 칸부터 이 수만큼 잠김
+    public int FloodLevel { get; private set; }
+    // 이번 턴 수위가 오르기 전 수위 (화면 연출용)
+    public int LastFloodLevel { get; private set; }
     public IReadOnlyList<int> PaintedCells => painted;
+    // 이번 턴 시종 행동 기록 (화면 연출용). 칠한 칸이 없으면 -1
+    public int LastPainted { get; private set; } = -1;
+    public SenetCell LastPaintedBefore { get; private set; }
+    public IReadOnlyList<int> LastAbsorbed => lastAbsorbed;
+    // 이번 턴 수위에 잠겨 사라진 시간 조각 칸
+    public IReadOnlyList<int> LastWashed => lastWashed;
 
     public SenetBoard(SenetCell[] cells, CombatBalance.SenetTimeStats stats, TimeWallet time, Random rng = null)
     {
@@ -56,6 +68,7 @@ public sealed class SenetBoard
 
     public SenetCell CellAt(int index) => cells[index];
     public bool IsPainted(int index) => painted.Contains(index);
+    public bool IsFlooded(int index) => index < FloodLevel;
 
     public static int DistanceFor(int faceMask)
     {
@@ -73,6 +86,10 @@ public sealed class SenetBoard
         if (Completed || Encounter.HasValue || ShopPending) return null;
         Turns++;
         LastGain = 0;
+        LastPainted = -1;
+        lastAbsorbed.Clear();
+        lastWashed.Clear();
+        LastFloodLevel = FloodLevel;
         Time.Lose(stats.moveCost);
 
         if (RestPending)
@@ -132,26 +149,43 @@ public sealed class SenetBoard
         Time.Add(minutes);
     }
 
-    // 흐르는 시종은 앞쪽 빈 칸·시간 조각을 물로 칠하고, 마른 시종은 나타난 뒤 물 장판을 흡수한다
+    // 흐르는 시종은 앞쪽 빈 칸·시간 조각을 물로 칠하고, 흡수 턴부터 가장 오래된 물 장판을 흡수해 마른 바닥으로 만든다.
+    // 그 뒤 수위가 오른다
     void ServantsAct()
     {
         if (Turns % stats.waterPaintInterval == 0) PaintAhead();
-        if (!DryServantArrived) return;
-        for (int i = 0; i < stats.dryAbsorbPerTurn && painted.Count > 0; i++)
-        {
-            cells[painted[0]] = SenetCell.Empty;
-            painted.RemoveAt(0);
-            DryWater++;
-        }
+        if (Absorbing)
+            for (int i = 0; i < stats.absorbPerTurn && painted.Count > 0; i++)
+            {
+                cells[painted[0]] = SenetCell.Dry;
+                lastAbsorbed.Add(painted[0]);
+                painted.RemoveAt(0);
+                AbsorbedWater++;
+            }
+        RiseFlood();
+    }
+
+    void RiseFlood()
+    {
+        int level = Math.Min(BossIndex, Turns / stats.floodInterval * stats.floodStep);
+        for (int i = FloodLevel; i < level; i++)
+            if (cells[i] == SenetCell.TimeShard)
+            {
+                cells[i] = SenetCell.Empty;
+                lastWashed.Add(i);
+            }
+        FloodLevel = Math.Max(FloodLevel, level);
     }
 
     void PaintAhead()
     {
         var candidates = new List<int>();
-        for (int i = Position + 1; i < BossIndex; i++)
+        for (int i = Math.Max(Position + 1, FloodLevel); i < BossIndex; i++)
             if (cells[i] == SenetCell.Empty || cells[i] == SenetCell.TimeShard) candidates.Add(i);
         if (candidates.Count == 0) return;
         int target = candidates[rng.Next(candidates.Count)];
+        LastPainted = target;
+        LastPaintedBefore = cells[target];
         cells[target] = SenetCell.Water;
         painted.Add(target);
     }
