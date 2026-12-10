@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 // 전투 밸런스 수치의 유일한 정의. Assets/Resources/CombatBalance.asset (메뉴 Tools/전투 밸런스 열기)
@@ -14,7 +14,7 @@ public class CombatBalance : ScriptableObject
         [Tooltip("시간 보유량 상한(분)")] [Min(1)] public int timeCap = 60;
         [Tooltip("판 시작 시간(분)")] [Min(0)] public int startTime = 5;
         [Tooltip("시작 어드밴티지 '시간'의 추가 시간(분)")] [Min(0)] public int advantageTime = 20;
-        [Tooltip("막대기를 한 번 던질 때(마른 칸에서 쉬는 턴 포함) 쓰는 시간(분)")] [Min(0)] public int moveCost = 1;
+        [Tooltip("시간패 턴을 끝낼 때(마른 칸에서 쉬는 턴 포함) 쓰는 시간(분)")] [Min(0)] public int moveCost = 1;
         [Min(0)] public int shardTime = 3;
         [Tooltip("퍼즐 칸 정화로 돌아오는 시간(분)")] [Min(0)] public int puzzleTime = 5;
         [Min(1)] public int skillBookPrice = 10;

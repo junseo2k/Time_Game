@@ -13,12 +13,16 @@ public sealed class SenetBoard
     readonly List<int> lastAbsorbed = new();
     readonly List<int> lastWashed = new();
     bool shopVisited;
+    int moveTarget;
 
     public TimeWallet Time { get; }
     public int Position { get; private set; }
     public int Count => cells.Length;
     public int Turns { get; private set; }
-    public int LastRoll { get; private set; }
+    public int LastDistance { get; private set; }
+    public int MoveRevision { get; private set; }
+    public bool HasRemainingMove => Position < moveTarget;
+    public TimeCardTurn Cards { get; }
     public int LastGain { get; private set; }
     public bool RestPending { get; private set; }
     public bool ShopPending { get; private set; }
@@ -49,6 +53,7 @@ public sealed class SenetBoard
         this.stats = stats ?? throw new ArgumentNullException(nameof(stats));
         Time = time ?? throw new ArgumentNullException(nameof(time));
         this.rng = rng ?? new Random();
+        Cards = new TimeCardTurn(new Random(this.rng.Next()));
         BossIndex = Array.IndexOf(this.cells, SenetCell.Boss);
         int shop = stats.shopCell - 1;
         ShopIndex = shop > 0 && shop < BossIndex ? shop : -1;
@@ -81,45 +86,61 @@ public sealed class SenetBoard
     // 막대기 4개가 모두 같은 면
     public static bool AllSameFace(int faceMask) => faceMask == 0 || faceMask == 15;
 
-    public SenetCell? TakeTurn(int faceMask)
+    public SenetCell? AdvanceTurn(int distance)
     {
-        if (Completed || Encounter.HasValue || ShopPending) return null;
+        if (distance < 0 || distance > 2) throw new ArgumentOutOfRangeException(nameof(distance));
+        if (Completed || Encounter.HasValue || ShopPending || HasRemainingMove) return null;
         Turns++;
         LastGain = 0;
+        LastDistance = RestPending ? 0 : distance;
+        ClearServantActions();
+        Time.Lose(stats.moveCost);
+        RestPending = false;
+        moveTarget = Math.Min(Position + LastDistance, Count - 1);
+        AdvanceSegment();
+        return Encounter;
+    }
+
+    public void ResumeMove()
+    {
+        if (!HasRemainingMove || Completed || ShopPending || Encounter.HasValue) return;
+        ClearServantActions();
+        AdvanceSegment();
+    }
+
+    void AdvanceSegment()
+    {
+        MoveRevision++;
+        while (Position < moveTarget)
+        {
+            Position++;
+            if (Position == BossIndex)
+            {
+                Grade = Turns > stats.gateTurnLimit ? GateGrade.Penalty
+                    : Position == moveTarget ? GateGrade.Advantage : GateGrade.Normal;
+                moveTarget = Position;
+                ServantsAct();
+                Encounter = SenetCell.Boss;
+                return;
+            }
+
+            Land();
+            if (!shopVisited && Position == ShopIndex)
+            {
+                shopVisited = true;
+                ShopPending = true;
+            }
+            if (ShopPending || Encounter.HasValue) break;
+        }
+        if (!HasRemainingMove) ServantsAct();
+    }
+
+    void ClearServantActions()
+    {
         LastPainted = -1;
         lastAbsorbed.Clear();
         lastWashed.Clear();
         LastFloodLevel = FloodLevel;
-        Time.Lose(stats.moveCost);
-
-        if (RestPending)
-        {
-            RestPending = false;
-            LastRoll = 0;
-            ServantsAct();
-            return null;
-        }
-
-        LastRoll = DistanceFor(faceMask);
-        int start = Position;
-        Position += Math.Min(LastRoll, Count - 1 - Position);
-        if (!shopVisited && ShopIndex > start && ShopIndex <= Position)
-        {
-            shopVisited = true;
-            ShopPending = true;
-        }
-
-        if (BossIndex > start && BossIndex <= Position)
-        {
-            bool inTime = Turns <= stats.gateTurnLimit;
-            Grade = !inTime ? GateGrade.Penalty : Position == BossIndex ? GateGrade.Advantage : GateGrade.Normal;
-            Encounter = SenetCell.Boss;
-            return Encounter;
-        }
-
-        Land();
-        ServantsAct();
-        return Encounter;
     }
 
     void Land()

@@ -44,8 +44,77 @@ static class SenetFlowDebugMenu
         flow.DuelAttack(flow.Duel.CanTarget(DuelTarget.Flowing) ? DuelTarget.Flowing : DuelTarget.Dry);
     }
 
-    [MenuItem(Root + "9 막대기 한 번 던지기 (연출 포함)")]
-    static void ThrowOnce() => Flow?.TakeBoardTurn();
+    [MenuItem(Root + "9 시간패 한 턴 (연출 포함)")]
+    static void PlayOneTurn()
+    {
+        var flow = Flow;
+        if (flow) PlayCardTurn(flow);
+    }
+
+    static void PlayCardTurn(GameFlow flow)
+    {
+        if (flow.State != GameState.Board || flow.Board == null || flow.BoardMoving) return;
+        if (flow.Board.RestPending)
+        {
+            flow.FinishBoardTurn();
+            return;
+        }
+
+        var cards = flow.Board.Cards;
+        if (cards.Phase == TimeCardPhase.Play && cards.Hand.Count > 0)
+        {
+            int index = 0;
+            for (int i = 0; i < cards.Hand.Count; i++)
+            {
+                if (!HasMatch(cards, cards.Hand[i])) continue;
+                index = i;
+                break;
+            }
+            flow.PlayBoardCard(index);
+        }
+        ChooseFirstMatch(flow);
+        flow.RevealBoardCard();
+        ChooseFirstMatch(flow);
+        flow.FinishBoardTurn();
+    }
+
+    [MenuItem(Root + "9-1 바닥패 후보 둘인 패 내고 멈춤")]
+    static void PlayCardWithTwoMatches()
+    {
+        var flow = Flow;
+        if (!flow || flow.State != GameState.Board || flow.Board == null) return;
+        var cards = flow.Board.Cards;
+        if (cards.Phase != TimeCardPhase.Play) return;
+        for (int i = 0; i < cards.Hand.Count; i++)
+        {
+            int count = 0;
+            foreach (var candidate in cards.Table)
+                if (cards.Hand[i].Matches(candidate)) count++;
+            if (count < 2) continue;
+            flow.PlayBoardCard(i);
+            Debug.Log($"[세네트 점검] {cards.Played?.Label} 냄, 바닥패 후보 {count}장");
+            return;
+        }
+        Debug.Log("[세네트 점검] 바닥패 후보가 둘인 손패 없음");
+    }
+
+    static bool HasMatch(TimeCardTurn cards, TimeCard card)
+    {
+        foreach (var candidate in cards.Table)
+            if (card.Matches(candidate)) return true;
+        return false;
+    }
+
+    static void ChooseFirstMatch(GameFlow flow)
+    {
+        var cards = flow.Board.Cards;
+        for (int i = 0; i < cards.Table.Count; i++)
+        {
+            if (!cards.CanMatch(i)) continue;
+            flow.ChooseBoardMatch(i);
+            return;
+        }
+    }
 
     [MenuItem(Root + "8 전투 칸까지 진행")]
     static void AdvanceToMob() => Advance(GameState.MobIntro);
@@ -61,7 +130,7 @@ static class SenetFlowDebugMenu
         ScreenCapture.CaptureScreenshot($"Docs/QA/screens/senet_{name}_{System.DateTime.Now:HHmmss}.png");
     }
 
-    // 전투 칸은 바로 승리 처리하고, 상점은 나간 뒤 계속 던진다
+    // 전투 칸은 바로 승리 처리하고, 상점은 나간 뒤 시간패 턴을 이어 간다.
     static void Advance(GameState target)
     {
         var flow = Flow;
@@ -72,7 +141,7 @@ static class SenetFlowDebugMenu
             {
                 case GameState.Board:
                     if (flow.Board == null || flow.Board.Completed) return;
-                    flow.TakeBoardTurn();
+                    PlayCardTurn(flow);
                     flow.CompleteBoardMove();
                     break;
                 case GameState.BoardShop:

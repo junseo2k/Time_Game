@@ -26,8 +26,6 @@ public class GameFlow : MonoBehaviour
     public ServantDuel Duel { get; private set; }
     public MobDuel Mob { get; private set; }
     public TimeWallet RunTime => Run.time;
-    // 막대기 4개의 면(비트 1 = 칠한 면). 판 화면의 막대기 그림이 읽는다
-    public int LastFaceMask { get; private set; }
     // 판 화면이 던지기·이동을 그리는 동안 칸 도착 처리를 미룬다. 화면이 없으면(테스트) 바로 처리
     public bool BoardMoving { get; private set; }
     public bool AnimateBoardMoves { get; set; }
@@ -127,18 +125,38 @@ public class GameFlow : MonoBehaviour
         SetState(GameState.Board);
     }
 
-    public void TakeBoardTurn()
+    bool CanUseBoardCards => State == GameState.Board && Board != null && !BoardMoving
+        && !Board.Completed && !Board.ShopPending && !Board.Encounter.HasValue && !Board.HasRemainingMove;
+
+    public void PlayBoardCard(int index)
     {
-        if (State != GameState.Board || Board == null || BoardMoving || Board.Completed || Board.Encounter.HasValue) return;
-        bool resting = Board.RestPending;
-        LastFaceMask = resting ? 0 : UnityEngine.Random.Range(0, 16);
-        Board.TakeTurn(LastFaceMask);
-        // 쉬는 턴은 막대기를 던지지 않으므로 바로 처리
-        BoardMoving = AnimateBoardMoves && !resting;
+        if (CanUseBoardCards && !Board.RestPending) Board.Cards.Play(index);
+    }
+
+    public void ChooseBoardMatch(int index)
+    {
+        if (CanUseBoardCards && !Board.RestPending) Board.Cards.ChooseMatch(index);
+    }
+
+    public void RevealBoardCard()
+    {
+        if (CanUseBoardCards && !Board.RestPending) Board.Cards.Reveal();
+    }
+
+    public void FinishBoardTurn()
+    {
+        if (!CanUseBoardCards || (!Board.RestPending && !Board.Cards.Finish())) return;
+        Board.AdvanceTurn(Board.Cards.Matches);
+        PresentBoardMove();
+    }
+
+    void PresentBoardMove()
+    {
+        BoardMoving = AnimateBoardMoves;
         if (!BoardMoving) ArriveOnBoard();
     }
 
-    // 판 화면이 막대기·이동 애니메이션을 끝내고 부른다
+    // 판 화면이 말 이동과 시종 연출을 끝내고 부른다
     public void CompleteBoardMove()
     {
         if (!BoardMoving) return;
@@ -149,7 +167,7 @@ public class GameFlow : MonoBehaviour
     void ArriveOnBoard()
     {
         if (State != GameState.Board) return;
-        // 15칸 상점은 지나가기만 해도 들른다. 같은 턴의 전투·관문은 상점을 나온 뒤에 시작
+        // 상점이 전투 칸과 겹치면 상점을 먼저 열고, 남은 이동은 두 이벤트가 끝난 뒤 재개한다.
         if (Board.ShopPending) SetState(GameState.BoardShop);
         else BeginBoardEncounter();
         DieIfOutOfTimeOnBoard();
@@ -159,7 +177,7 @@ public class GameFlow : MonoBehaviour
     void DieIfOutOfTimeOnBoard()
     {
         if (State == GameState.Board && Board != null && !Board.Completed && !Board.Encounter.HasValue
-            && Run.time.Minutes <= 0)
+            && (Run.time.Minutes <= 0 || (!Board.HasRemainingMove && Board.Cards.Exhausted)))
             Die();
     }
 
@@ -200,8 +218,7 @@ public class GameFlow : MonoBehaviour
         if (State != GameState.BoardShop) return;
         Board.CloseShop();
         SetState(GameState.Board);
-        BeginBoardEncounter();
-        DieIfOutOfTimeOnBoard();
+        ResumeBoardAfterEvent();
     }
 
     int RelicReduction => OwnsBoardItem(BoardShopItem.Relic) ? TimeStats.relicDamageReduction : 0;
@@ -332,7 +349,19 @@ public class GameFlow : MonoBehaviour
 
         Board.CompleteEncounter();
         SetState(GameState.Board);
+        ResumeBoardAfterEvent();
+    }
+
+    void ResumeBoardAfterEvent()
+    {
         DieIfOutOfTimeOnBoard();
+        if (State != GameState.Board) return;
+        if (Board.Encounter.HasValue) BeginBoardEncounter();
+        else if (Board.HasRemainingMove)
+        {
+            Board.ResumeMove();
+            PresentBoardMove();
+        }
     }
 
     // 패배·시간 0 = 게임 오버
