@@ -48,7 +48,7 @@ static class SenetFlowDebugMenu
     static void PlayOneTurn()
     {
         var flow = Flow;
-        if (flow) PlayCardTurn(flow);
+        if (flow && flow.BoardCardMotion == null) PlayCardTurn(flow);
     }
 
     static void PlayCardTurn(GameFlow flow)
@@ -71,11 +71,20 @@ static class SenetFlowDebugMenu
                 break;
             }
             flow.PlayBoardCard(index);
+            SkipCardMotions(flow);
         }
         ChooseFirstMatch(flow);
+        SkipCardMotions(flow);
         flow.RevealBoardCard();
+        SkipCardMotions(flow);
         ChooseFirstMatch(flow);
+        SkipCardMotions(flow);
         flow.FinishBoardTurn();
+    }
+
+    static void SkipCardMotions(GameFlow flow)
+    {
+        while (flow.BoardCardMotion != null) flow.CompleteBoardCardMotion(flow.BoardCardMotion);
     }
 
     [MenuItem(Root + "9-1 바닥패 후보 둘인 패 내고 멈춤")]
@@ -88,8 +97,8 @@ static class SenetFlowDebugMenu
         for (int i = 0; i < cards.Hand.Count; i++)
         {
             int count = 0;
-            foreach (var candidate in cards.Table)
-                if (cards.Hand[i].Matches(candidate)) count++;
+            for (int j = 0; j < cards.Table.Count; j++)
+                if (cards.CanMatch(cards.Hand[i], j)) count++;
             if (count < 2) continue;
             flow.PlayBoardCard(i);
             Debug.Log($"[세네트 점검] {cards.Played?.Label} 냄, 바닥패 후보 {count}장");
@@ -100,8 +109,8 @@ static class SenetFlowDebugMenu
 
     static bool HasMatch(TimeCardTurn cards, TimeCard card)
     {
-        foreach (var candidate in cards.Table)
-            if (card.Matches(candidate)) return true;
+        for (int i = 0; i < cards.Table.Count; i++)
+            if (cards.CanMatch(card, i)) return true;
         return false;
     }
 
@@ -141,6 +150,7 @@ static class SenetFlowDebugMenu
             {
                 case GameState.Board:
                     if (flow.Board == null || flow.Board.Completed) return;
+                    SkipCardMotions(flow);
                     PlayCardTurn(flow);
                     flow.CompleteBoardMove();
                     break;

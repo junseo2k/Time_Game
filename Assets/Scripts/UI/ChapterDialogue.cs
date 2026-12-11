@@ -9,7 +9,14 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(GameFlow))]
 public sealed class ChapterDialogue : MonoBehaviour
 {
+    const float DefaultPanelHeight = 187f;
+
     [SerializeField, Min(0.1f)] float secondsPerLine = 3f;
+    [Header("대화창 배치")]
+    [SerializeField, Range(0.5f, 1f)] float panelWidth = 0.84f;
+    [SerializeField, Range(0f, 1f)] float panelCenter = 0.5f;
+    [SerializeField, Range(0f, 360f)] float panelBottom = 112f;
+    [SerializeField, Range(130f, 320f)] float panelHeight = DefaultPanelHeight;
     [SerializeField] UnityEvent bossThresholdReached = new();
     [SerializeField] UnityEvent clockTurned = new();
 
@@ -40,6 +47,7 @@ public sealed class ChapterDialogue : MonoBehaviour
 
     GameFlow flow;
     GameObject canvasRoot, panel;
+    RectTransform panelRect;
     TextMeshProUGUI speakerText, lineText;
     Coroutine playback;
     Action completion;
@@ -160,13 +168,12 @@ public sealed class ChapterDialogue : MonoBehaviour
         canvasRoot = new GameObject("ChapterDialogueCanvas");
         canvasRoot.transform.SetParent(transform, false);
         GameUI.AddCanvas(canvasRoot, 50);
+        canvasRoot.GetComponent<UnityEngine.UI.CanvasScaler>().matchWidthOrHeight = 1f;
 
         var background = GameUI.MakeImage(canvasRoot.transform, "Dialogue", new Color(0.04f, 0.05f, 0.07f, 0.92f));
         background.raycastTarget = false;
-        background.rectTransform.anchorMin = new Vector2(0.08f, 0);
-        background.rectTransform.anchorMax = new Vector2(0.92f, 0);
-        background.rectTransform.offsetMin = new Vector2(0f, 48f);
-        background.rectTransform.offsetMax = new Vector2(0f, 235f);
+        panelRect = background.rectTransform;
+        ApplyPanelLayout();
         panel = background.gameObject;
 
         speakerText = AddText(background.transform, "", 30f, GameUI.Gold, 122f, 174f);
@@ -174,14 +181,31 @@ public sealed class ChapterDialogue : MonoBehaviour
         AddText(background.transform, "Enter  다음", 22f, Color.white, 10f, 46f);
     }
 
+    void ApplyPanelLayout()
+    {
+        float halfWidth = panelWidth / 2f;
+        float center = Mathf.Clamp(panelCenter, halfWidth, 1f - halfWidth);
+        panelRect.anchorMin = new Vector2(center - halfWidth, 0f);
+        panelRect.anchorMax = new Vector2(center + halfWidth, 0f);
+        panelRect.offsetMin = new Vector2(0f, panelBottom);
+        panelRect.offsetMax = new Vector2(0f, panelBottom + panelHeight);
+    }
+
+#if UNITY_EDITOR
+    void LateUpdate()
+    {
+        if (panel && panel.activeSelf) ApplyPanelLayout();
+    }
+#endif
+
     static TextMeshProUGUI AddText(Transform parent, string value, float size, Color color, float bottom, float top)
     {
         var text = GameUI.MakeText(parent, value, size, color, TextAlignmentOptions.MidlineLeft);
         var rect = text.rectTransform;
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.right;
-        rect.offsetMin = new Vector2(28f, bottom);
-        rect.offsetMax = new Vector2(-28f, top);
+        rect.anchorMin = new Vector2(0f, bottom / DefaultPanelHeight);
+        rect.anchorMax = new Vector2(1f, top / DefaultPanelHeight);
+        rect.offsetMin = new Vector2(28f, 0f);
+        rect.offsetMax = new Vector2(-28f, 0f);
         text.enableAutoSizing = true;
         text.fontSizeMax = size;
         text.fontSizeMin = 18f;

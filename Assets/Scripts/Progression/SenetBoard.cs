@@ -14,6 +14,7 @@ public sealed class SenetBoard
     readonly List<int> lastWashed = new();
     bool shopVisited;
     int moveTarget;
+    int lastBossTurn;
 
     public TimeWallet Time { get; }
     public int Position { get; private set; }
@@ -88,7 +89,7 @@ public sealed class SenetBoard
 
     public SenetCell? AdvanceTurn(int distance)
     {
-        if (distance < 0 || distance > 2) throw new ArgumentOutOfRangeException(nameof(distance));
+        if (distance < 0) throw new ArgumentOutOfRangeException(nameof(distance));
         if (Completed || Encounter.HasValue || ShopPending || HasRemainingMove) return null;
         Turns++;
         LastGain = 0;
@@ -96,7 +97,7 @@ public sealed class SenetBoard
         ClearServantActions();
         Time.Lose(stats.moveCost);
         RestPending = false;
-        moveTarget = Math.Min(Position + LastDistance, Count - 1);
+        moveTarget = Position + Math.Min(LastDistance, Count - 1 - Position);
         AdvanceSegment();
         return Encounter;
     }
@@ -106,6 +107,13 @@ public sealed class SenetBoard
         if (!HasRemainingMove || Completed || ShopPending || Encounter.HasValue) return;
         ClearServantActions();
         AdvanceSegment();
+    }
+
+    public void FinishBossCardTurn(Action<TimeCardMotion> present = null)
+    {
+        if (lastBossTurn == Turns || Completed || ShopPending || Encounter.HasValue || HasRemainingMove) return;
+        lastBossTurn = Turns;
+        Cards.PlayBossTurn(present);
     }
 
     void AdvanceSegment()

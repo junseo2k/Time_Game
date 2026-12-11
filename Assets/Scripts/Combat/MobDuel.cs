@@ -8,7 +8,10 @@ public sealed class MobDuel
 {
     readonly CombatBalance.MobDuelStats stats;
     readonly List<string> log = new();
+    readonly List<DuelBeat> beats = new();
 
+    // 마지막 행동이 만든 연출 박자(내 행동 → 몹 반격). 화면이 읽기만 한다
+    public IReadOnlyList<DuelBeat> LastBeats => beats;
     public TimeWallet Time { get; }
     public int Hp { get; private set; }
     public int MaxHp => stats.hp;
@@ -62,6 +65,7 @@ public sealed class MobDuel
         {
             Time.TrySpend(stats.veilCost);
             VeilActive = true;
+            beats.Add(DuelBeat.HeroVeil());
             log.Add("빛의 장막: 다음 피해를 막는다");
         }, -1);
     }
@@ -69,6 +73,7 @@ public sealed class MobDuel
     bool Act(Action action, int faceMask)
     {
         if (IsOver) return false;
+        beats.Clear();
         Turns++;
         LastFaceMask = faceMask;
         Time.Lose(stats.turnCost);
@@ -93,7 +98,9 @@ public sealed class MobDuel
 
     void Strike(int damage, string name)
     {
+        int before = Hp;
         Hp = Math.Max(0, Hp - damage);
+        beats.Add(DuelBeat.HeroAttack(DuelTarget.Flowing, before - Hp, Hp == 0));
         log.Add($"{name}: {stats.displayName}에게 {damage}");
         if (Hp == 0) Outcome = DuelOutcome.Victory;
     }
@@ -103,12 +110,14 @@ public sealed class MobDuel
         if (VeilActive)
         {
             VeilActive = false;
+            beats.Add(DuelBeat.EnemyBlocked(DuelTarget.Flowing));
             log.Add($"{stats.displayName}의 공격을 빛의 장막이 막았다");
             return;
         }
 
         int taken = Math.Max(0, stats.damage - DamageReduction);
         Time.Lose(taken);
+        beats.Add(DuelBeat.EnemyAttack(DuelTarget.Flowing, taken));
         log.Add($"{stats.displayName}: 시간 −{taken}분");
         if (Time.Minutes == 0) Outcome = DuelOutcome.Defeat;
     }

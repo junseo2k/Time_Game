@@ -11,6 +11,21 @@ public static class OnGuiArt
     static readonly Dictionary<string, Texture2D> strips = new();
     static Font pixelFont;
 
+    public readonly struct FitScope : System.IDisposable
+    {
+        readonly Matrix4x4 previousMatrix;
+
+        public FitScope(float width, float height, float viewportFill)
+        {
+            previousMatrix = GUI.matrix;
+            float scale = Mathf.Min(Screen.width / width, Screen.height / height) * Mathf.Clamp01(viewportFill);
+            var offset = new Vector3((Screen.width - width * scale) / 2f, (Screen.height - height * scale) / 2f, 0f);
+            GUI.matrix = previousMatrix * Matrix4x4.TRS(offset, Quaternion.identity, new Vector3(scale, scale, 1f));
+        }
+
+        public void Dispose() => GUI.matrix = previousMatrix;
+    }
+
     // 판·전투 OnGUI 화면 글꼴을 도트 글꼴 Galmuri11(원래 크기 12px)로. 각 OnGUI 맨 앞에서 부른다
     public static void UsePixelFont()
     {

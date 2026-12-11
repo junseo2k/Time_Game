@@ -28,3 +28,9 @@
 | `amb_ch1` | InMotionAudio CaveDesign01 | 20.6초 반복, 끝 1.5초를 처음과 섞어 이음매 제거. 일반 방에서만 재생(`SoundPlayer.ambienceVolume` 0.35) |
 
 `sfx_rewind_alt`·`amb_ch1_drip`은 후보로만 둠.
+
+## 2026-12-11 시간패 소리 (Kenney Casino Audio 1.1, CC0)
+원본: `ArtSource/AssetCandidates/sound_casino/Audio/`(git 제외). 가공 없이 복사.
+- `sfx_card_place.ogg` ← card-place-1 (착지)
+- `sfx_card_slide.ogg` ← card-slide-1 (먹고 쓸려감)
+- `sfx_card_special.ogg` ← chips-collide-1 (특수패 착지)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum GameState { ChapterOpening, AdvantageSelect, Board, BoardShop, BoardConfigurationError, MobIntro, MobDuel, Duel, BossVictory, Dead, Cleared }
@@ -19,6 +20,15 @@ public class GameFlow : MonoBehaviour
     [SerializeField] int nightEndHour = 6;
     [SerializeField] int hoursPerBoss = 1;
 
+    [Header("인게임 화면 배율")]
+    [SerializeField, Range(0.65f, 1f)] float boardViewportFill = 1f;
+    [SerializeField, Range(0.65f, 1f)] float mobViewportFill = 1f;
+    [SerializeField, Range(0.65f, 1f)] float duelViewportFill = 1f;
+
+    public float BoardViewportFill => boardViewportFill;
+    public float MobViewportFill => mobViewportFill;
+    public float DuelViewportFill => duelViewportFill;
+
     public GameState State { get; private set; }
     public RunState Run { get; private set; } = new();
     public PersistentState Persistent { get; private set; } = new();
@@ -29,6 +39,15 @@ public class GameFlow : MonoBehaviour
     // 판 화면이 던지기·이동을 그리는 동안 칸 도착 처리를 미룬다. 화면이 없으면(테스트) 바로 처리
     public bool BoardMoving { get; private set; }
     public bool AnimateBoardMoves { get; set; }
+    readonly Queue<TimeCardMotion> boardCardMotions = new();
+    bool animateBoardCards;
+    public TimeCardMotion BoardCardMotion => boardCardMotions.Count > 0 ? boardCardMotions.Peek() : null;
+    // 결전 연출 박자. 결전 화면이 켜져 있으면(AnimateDuelBeats) 승패 처리를 박자가 다 재생된 뒤로 미룬다. 화면이 없으면(테스트) 바로 처리
+    readonly Queue<DuelBeat> duelBeats = new();
+    public bool AnimateDuelBeats { get; set; }
+    public bool HasDuelBeats => duelBeats.Count > 0;
+    public bool TryPeekDuelBeat(out DuelBeat beat) => duelBeats.TryPeek(out beat);
+    Action<TimeCardMotion> RecordBoardCardMotion => animateBoardCards ? boardCardMotions.Enqueue : (Action<TimeCardMotion>)null;
     int boardIndex;
     static CombatBalance.SenetTimeStats TimeStats => CombatBalance.Instance.senetTime;
 
@@ -72,6 +91,8 @@ public class GameFlow : MonoBehaviour
         Duel = null;
         Mob = null;
         BoardMoving = false;
+        boardCardMotions.Clear();
+        duelBeats.Clear();
         boardIndex = 0;
         victoryDialogueStarted = false;
         RunReset?.Invoke();
@@ -121,32 +142,53 @@ public class GameFlow : MonoBehaviour
         }
 
         Run.time ??= new TimeWallet(TimeStats.timeCap, TimeStats.startTime);
+        boardCardMotions.Clear();
         Board = definition.CreateBoard(TimeStats, Run.time);
         SetState(GameState.Board);
     }
 
-    bool CanUseBoardCards => State == GameState.Board && Board != null && !BoardMoving
+    bool CanUseBoardCards => State == GameState.Board && Board != null && !BoardMoving && BoardCardMotion == null
         && !Board.Completed && !Board.ShopPending && !Board.Encounter.HasValue && !Board.HasRemainingMove;
 
     public void PlayBoardCard(int index)
     {
-        if (CanUseBoardCards && !Board.RestPending) Board.Cards.Play(index);
+        if (CanUseBoardCards && !Board.RestPending) Board.Cards.Play(index, RecordBoardCardMotion);
     }
 
     public void ChooseBoardMatch(int index)
     {
-        if (CanUseBoardCards && !Board.RestPending) Board.Cards.ChooseMatch(index);
+        if (CanUseBoardCards && !Board.RestPending) Board.Cards.ChooseMatch(index, RecordBoardCardMotion);
     }
 
     public void RevealBoardCard()
     {
-        if (CanUseBoardCards && !Board.RestPending) Board.Cards.Reveal();
+        if (CanUseBoardCards && !Board.RestPending) Board.Cards.Reveal(RecordBoardCardMotion);
+    }
+
+    public void SetBoardCardAnimation(bool enabled)
+    {
+        animateBoardCards = enabled;
+        if (enabled || boardCardMotions.Count == 0) return;
+        boardCardMotions.Clear();
+        CheckBoardCardExhaustion();
+    }
+
+    public void CompleteBoardCardMotion(TimeCardMotion motion)
+    {
+        if (motion == null || motion != BoardCardMotion) return;
+        boardCardMotions.Dequeue();
+        CheckBoardCardExhaustion();
+    }
+
+    void CheckBoardCardExhaustion()
+    {
+        if (CanUseBoardCards && Board.Cards.Exhausted) Die();
     }
 
     public void FinishBoardTurn()
     {
         if (!CanUseBoardCards || (!Board.RestPending && !Board.Cards.Finish())) return;
-        Board.AdvanceTurn(Board.Cards.Matches);
+        Board.AdvanceTurn(Board.Cards.Points);
         PresentBoardMove();
     }
 
@@ -167,18 +209,9 @@ public class GameFlow : MonoBehaviour
     void ArriveOnBoard()
     {
         if (State != GameState.Board) return;
-        // 상점이 전투 칸과 겹치면 상점을 먼저 열고, 남은 이동은 두 이벤트가 끝난 뒤 재개한다.
+        // 상점과 전투가 모두 있으면 상점을 먼저 처리한다.
         if (Board.ShopPending) SetState(GameState.BoardShop);
-        else BeginBoardEncounter();
-        DieIfOutOfTimeOnBoard();
-    }
-
-    // 판 위에서 시간 0 = 게임 오버 (2026-12-08). 전투·관문이 시작됐으면 그쪽 규칙을 따른다
-    void DieIfOutOfTimeOnBoard()
-    {
-        if (State == GameState.Board && Board != null && !Board.Completed && !Board.Encounter.HasValue
-            && (Run.time.Minutes <= 0 || (!Board.HasRemainingMove && Board.Cards.Exhausted)))
-            Die();
+        else ResumeBoardAfterEvent();
     }
 
     void BeginBoardEncounter()
@@ -248,8 +281,34 @@ public class GameFlow : MonoBehaviour
 
     void MobAct(Func<bool> action)
     {
-        if (State != GameState.MobDuel || Mob == null || Mob.IsOver || !action()) return;
+        if (State != GameState.MobDuel || Mob == null || Mob.IsOver || HasDuelBeats || !action()) return;
+        if (!QueueDuelBeats(Mob.LastBeats)) ResolveMob();
+    }
+
+    bool QueueDuelBeats(IReadOnlyList<DuelBeat> beats)
+    {
+        if (!AnimateDuelBeats || beats.Count == 0) return false;
+        foreach (var beat in beats) duelBeats.Enqueue(beat);
+        return true;
+    }
+
+    // 결전 화면이 앞 박자를 다 보여 준 뒤 부른다. 마지막 박자가 끝나면 미뤄 둔 승패를 처리한다
+    public void CompleteDuelBeat()
+    {
+        if (duelBeats.Count == 0) return;
+        duelBeats.Dequeue();
+        if (duelBeats.Count > 0) return;
         ResolveMob();
+        ResolveDuel();
+    }
+
+    // 아직 재생 안 한 영웅 공격 피해 합. 화면이 체력 막대를 맞는 순간에 줄이려고 쓴다
+    public int PendingHeroDamage(DuelTarget target)
+    {
+        int sum = 0;
+        foreach (var beat in duelBeats)
+            if (beat.Kind == DuelBeatKind.HeroAttack && beat.Actor == target) sum += beat.Damage;
+        return sum;
     }
 
     void ResolveMob()
@@ -279,7 +338,7 @@ public class GameFlow : MonoBehaviour
         SetState(GameState.Duel);
         BossEntered?.Invoke();
         if (Board.Grade == GateGrade.Penalty) Duel.ServantsTurn(UnityEngine.Random.value);
-        ResolveDuel();
+        if (!QueueDuelBeats(Duel.LastBeats)) ResolveDuel();
     }
 
     public void DuelAttack(DuelTarget target) =>
@@ -292,9 +351,9 @@ public class GameFlow : MonoBehaviour
 
     void DuelAct(Func<bool> action)
     {
-        if (State != GameState.Duel || Duel == null || Duel.IsOver || !action()) return;
+        if (State != GameState.Duel || Duel == null || Duel.IsOver || HasDuelBeats || !action()) return;
         Duel.ServantsTurn(UnityEngine.Random.value);
-        ResolveDuel();
+        if (!QueueDuelBeats(Duel.LastBeats)) ResolveDuel();
     }
 
     void ResolveDuel()
@@ -339,6 +398,7 @@ public class GameFlow : MonoBehaviour
 
     void FinishEncounter()
     {
+        duelBeats.Clear();
         Duel = null;
         Mob = null;
         if (Board == null)
@@ -354,13 +414,18 @@ public class GameFlow : MonoBehaviour
 
     void ResumeBoardAfterEvent()
     {
-        DieIfOutOfTimeOnBoard();
-        if (State != GameState.Board) return;
+        if (State != GameState.Board || Board.Completed) return;
         if (Board.Encounter.HasValue) BeginBoardEncounter();
+        else if (Run.time.Minutes <= 0) Die();
         else if (Board.HasRemainingMove)
         {
             Board.ResumeMove();
             PresentBoardMove();
+        }
+        else
+        {
+            Board.FinishBossCardTurn(RecordBoardCardMotion);
+            CheckBoardCardExhaustion();
         }
     }
 
@@ -368,6 +433,8 @@ public class GameFlow : MonoBehaviour
     void Die()
     {
         BoardMoving = false;
+        boardCardMotions.Clear();
+        duelBeats.Clear();
         Persistent.deathCount++;
         SetState(GameState.Dead);
     }

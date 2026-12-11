@@ -88,4 +88,39 @@ public class MobDuelTests
         duel.Attack(1);
         Assert.That(time.Minutes, Is.EqualTo(17 - 1 - (3 - 1)));
     }
+
+    [Test]
+    public void ActionRecordsHeroAttackThenMobCounterBeats()
+    {
+        var duel = new MobDuel(Stats(hp: 20, damage: 3), new TimeWallet(60, 20));
+
+        duel.Attack(1);
+
+        Assert.That(duel.LastBeats.Count, Is.EqualTo(2));
+        Assert.That(duel.LastBeats[0].Kind, Is.EqualTo(DuelBeatKind.HeroAttack));
+        Assert.That(duel.LastBeats[0].Damage, Is.EqualTo(1));
+        Assert.That(duel.LastBeats[1].Kind, Is.EqualTo(DuelBeatKind.EnemyAttack));
+        Assert.That(duel.LastBeats[1].Damage, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void KillingBlowRecordsOnlyTheHeroBeat()
+    {
+        var duel = new MobDuel(Stats(hp: 5), new TimeWallet(60, 20));
+
+        duel.Attack(0);
+
+        Assert.That(duel.LastBeats.Count, Is.EqualTo(1));
+        Assert.That(duel.LastBeats[0].Kills, Is.True);
+    }
+
+    [Test]
+    public void BlockedHitRecordsBlockedBeat()
+    {
+        var duel = new MobDuel(Stats(hp: 20, damage: 3), new TimeWallet(60, 20), hasVeil: true);
+        duel.Veil();
+
+        Assert.That(duel.LastBeats[0].Kind, Is.EqualTo(DuelBeatKind.HeroVeil));
+        Assert.That(duel.LastBeats[1].Kind, Is.EqualTo(DuelBeatKind.EnemyBlocked));
+    }
 }

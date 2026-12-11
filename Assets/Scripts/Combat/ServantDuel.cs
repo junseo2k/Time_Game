@@ -10,7 +10,10 @@ public sealed class ServantDuel
 {
     readonly CombatBalance.ServantDuelStats stats;
     readonly List<string> log = new();
+    readonly List<DuelBeat> beats = new();
 
+    // 마지막 플레이어 행동부터 이어진 연출 박자(내 행동 → 시종 차례). 화면이 읽기만 한다
+    public IReadOnlyList<DuelBeat> LastBeats => beats;
     public TimeWallet Time { get; }
     public int FlowingHp { get; private set; }
     public int DryHp { get; private set; }
@@ -78,6 +81,8 @@ public sealed class ServantDuel
         if (IsOver || !CanVeil) return false;
         Time.TrySpend(stats.veilCost);
         VeilActive = true;
+        beats.Clear();
+        beats.Add(DuelBeat.HeroVeil());
         log.Add("빛의 장막: 다음 피해를 막는다");
         return true;
     }
@@ -85,8 +90,12 @@ public sealed class ServantDuel
     bool Strike(DuelTarget target, int damage, string name)
     {
         if (IsOver || !CanTarget(target)) return false;
+        int before = target == DuelTarget.Flowing ? FlowingHp : DryHp;
         if (target == DuelTarget.Flowing) FlowingHp = Math.Max(0, FlowingHp - damage);
         else DryHp = Math.Max(0, DryHp - damage);
+        int after = target == DuelTarget.Flowing ? FlowingHp : DryHp;
+        beats.Clear();
+        beats.Add(DuelBeat.HeroAttack(target, before - after, after == 0));
         log.Add($"{name}: {(target == DuelTarget.Flowing ? "흐르는 시종" : "마른 시종")}에게 {damage}");
         if (FlowingHp == 0 && DryHp == 0) Outcome = DuelOutcome.Victory;
         return true;
@@ -117,11 +126,12 @@ public sealed class ServantDuel
         if (Moon >= stats.moonMax)
         {
             log.Add("흐르는 시종: 달이 찼다 — 즉사기");
+            beats.Add(DuelBeat.EnemyDoom(DuelTarget.Flowing));
             Time.Empty();
             Outcome = DuelOutcome.Defeat;
             return;
         }
-        HitPlayer(stats.flowingDamage, "흐르는 시종");
+        HitPlayer(stats.flowingDamage, "흐르는 시종", DuelTarget.Flowing);
     }
 
     // 갈망 가중: 물을 많이 가진 쪽을 더 노린다. 달이 찰수록 흐르는 시종 쪽으로 기운다
@@ -141,7 +151,7 @@ public sealed class ServantDuel
         if (StealLock > 0)
         {
             StealLock--;
-            HitPlayer(DryAttackDamage, "마른 시종");
+            HitPlayer(DryAttackDamage, "마른 시종", DuelTarget.Dry);
             return;
         }
 
@@ -152,23 +162,26 @@ public sealed class ServantDuel
             Moon -= stolen;
             DryWater += stolen;
             StealLock = stats.stealLockTurns;
+            beats.Add(DuelBeat.EnemySteal(DuelTarget.Dry));
             log.Add($"마른 시종: 흐르는 시종의 물 {stolen}을 빼앗았다");
             return;
         }
-        HitPlayer(DryAttackDamage, "마른 시종");
+        HitPlayer(DryAttackDamage, "마른 시종", DuelTarget.Dry);
     }
 
-    void HitPlayer(int damage, string attacker)
+    void HitPlayer(int damage, string attacker, DuelTarget actor)
     {
         if (VeilActive)
         {
             VeilActive = false;
+            beats.Add(DuelBeat.EnemyBlocked(actor));
             log.Add($"{attacker}의 공격을 빛의 장막이 막았다");
             return;
         }
 
         int taken = Math.Max(0, damage - DamageReduction);
         Time.Lose(taken);
+        beats.Add(DuelBeat.EnemyAttack(actor, taken));
         log.Add($"{attacker}: 시간 −{taken}분");
         if (Time.Minutes == 0) Outcome = DuelOutcome.Defeat;
     }
