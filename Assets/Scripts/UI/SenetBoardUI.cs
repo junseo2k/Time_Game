@@ -34,7 +34,7 @@ public sealed class SenetBoardUI : MonoBehaviour
     const int ImpactColumns = 4;
     const int ImpactFrames = 10;
 
-    const float LayoutWidth = 1280f, LayoutHeight = 680f;
+    const float LayoutWidth = 1280f, LayoutHeight = 750f;
     [SerializeField, Min(1)] int displayScale = 2;
     [SerializeField, Min(0)] int cellGap = 12;
     [Header("이동 연출")]
@@ -57,19 +57,24 @@ public sealed class SenetBoardUI : MonoBehaviour
     int paintedCell = -1, floodFrom, floodTo, absorbedAtTurnStart;
     SenetCell paintedBefore;
     readonly HashSet<int> absorbedCells = new();
-    readonly HashSet<int> washedCells = new();
     Rect servantRect;
     GUIStyle cellNumber;
     Vector2 scroll, handScroll, collectionScroll, bossCollectionScroll;
-    bool showCollection;
+    int draggedHand = -1, returningHand = -1, shownCapturedCount, shownBossCapturedCount;
+    Vector2 dragPosition;
+    Rect returnFrom;
+    float returnStarted;
+    TimeCardMotion droppedMotion;
+    Rect droppedFrom;
+    const float ReturnSeconds = 0.18f;
     readonly Dictionary<int, Texture2D> cardArt = new();
     TimeCardMotion shownCardMotion;
     float cardMotionElapsed;
     bool contactSounded, collectSounded;
     static readonly Color SpecialGold = new(1f, 0.85f, 0.35f);
     static readonly Color FoulRed = new(0.95f, 0.25f, 0.2f);
-    const float CardContactSeconds = 0.055f;
-    const float CardCollectSeconds = 0.16f;
+    const float CardContactSeconds = 0.32f;
+    const float CardCollectSeconds = 0.62f;
 
     void Awake()
     {
@@ -85,10 +90,14 @@ public sealed class SenetBoardUI : MonoBehaviour
 
     static float CardTravelSeconds(TimeCardMotion motion) => motion.Source switch
     {
-        TimeCardMotionSource.Center or TimeCardMotionSource.BossCollect => 0.085f,
-        TimeCardMotionSource.Deck => 0.22f,
-        _ => 0.15f
+        TimeCardMotionSource.PlayerCollect or TimeCardMotionSource.BossCollect => 0f,
+        TimeCardMotionSource.Center => 0.17f,
+        TimeCardMotionSource.Deck => 0.36f,
+        _ => 0.25f
     };
+
+    static float CardSweepStart(TimeCardMotion motion) => motion.CollectionOnly ? 0f
+        : CardTravelSeconds(motion) + CardContactSeconds;
 
     void UpdateCardMotion()
     {
@@ -98,14 +107,13 @@ public sealed class SenetBoardUI : MonoBehaviour
             shownCardMotion = motion;
             cardMotionElapsed = 0f;
             contactSounded = collectSounded = false;
-            showCollection = false;
             return;
         }
         if (motion == null || TimeControl.IsStopped) return;
 
         cardMotionElapsed += Time.unscaledDeltaTime;
         PlayCardSounds(motion);
-        float duration = CardTravelSeconds(motion) + CardContactSeconds
+        float duration = CardSweepStart(motion)
             + (motion.Collecting ? CardCollectSeconds : motion.Foul ? 0.25f : 0f);
         if (cardMotionElapsed >= duration) flow.CompleteBoardCardMotion(motion);
     }
@@ -114,12 +122,12 @@ public sealed class SenetBoardUI : MonoBehaviour
     void PlayCardSounds(TimeCardMotion motion)
     {
         float travel = CardTravelSeconds(motion);
-        if (!contactSounded && cardMotionElapsed >= travel)
+        if (!motion.CollectionOnly && !contactSounded && cardMotionElapsed >= travel)
         {
             contactSounded = true;
             SoundPlayer.Play(motion.Foul ? "sfx_player_hurt" : IsSpecialMotion(motion) ? "sfx_card_special" : "sfx_card_place");
         }
-        if (!collectSounded && motion.Collecting && cardMotionElapsed >= travel + CardContactSeconds)
+        if (!collectSounded && motion.Collecting && cardMotionElapsed >= CardSweepStart(motion))
         {
             collectSounded = true;
             SoundPlayer.Play("sfx_card_slide");
@@ -161,17 +169,29 @@ public sealed class SenetBoardUI : MonoBehaviour
             shownMoveRevision = board.MoveRevision;
             moveStart = -1f;
             handScroll = collectionScroll = bossCollectionScroll = Vector2.zero;
-            showCollection = false;
+            draggedHand = returningHand = -1;
+            shownCapturedCount = shownBossCapturedCount = 0;
+            droppedMotion = null;
             if (flow.BoardMoving) BeginMove(board);
         }
 
         if (board.MoveRevision != shownMoveRevision) BeginMove(board);
-        if (!Animating) return;
+        if (!Animating)
+        {
+            AutoReveal(board);
+            return;
+        }
         if (ServantElapsed >= 0f) shownPosition = moveTo;
         if (MoveElapsed < WalkSeconds + FlowingSeconds + AbsorbSeconds + FloodSeconds) return;
         moveStart = -1f;
         shownPosition = moveTo;
         if (flow.BoardMoving) flow.CompleteBoardMove();
+    }
+
+    // 낸 패의 연출(짝을 골라야 하면 고른 뒤)이 끝나면 덱에서 바로 한 장 뒤집는다
+    void AutoReveal(SenetBoard board)
+    {
+        if (board.Cards.Phase == TimeCardPhase.Reveal && !TimeControl.IsStopped) flow.RevealBoardCard();
     }
 
     void BeginMove(SenetBoard board)
@@ -185,8 +205,6 @@ public sealed class SenetBoardUI : MonoBehaviour
         absorbedCells.Clear();
         foreach (int index in board.LastAbsorbed) absorbedCells.Add(index);
         absorbedAtTurnStart = board.AbsorbedWater - absorbedCells.Count;
-        washedCells.Clear();
-        foreach (int index in board.LastWashed) washedCells.Add(index);
         floodFrom = board.LastFloodLevel;
         floodTo = board.FloodLevel;
     }
@@ -206,7 +224,6 @@ public sealed class SenetBoardUI : MonoBehaviour
             // 균열이 보이는 동안(효과 앞 4장)은 돌바닥, 물이 차오르면 물 칸
             if (index == paintedCell && elapsed < TapContactFrame / tapFps + 4f / impactFps) return paintedBefore;
             if (absorbedCells.Contains(index) && elapsed < DriedAt) return SenetCell.Water;
-            if (washedCells.Contains(index) && FloodProgress < 0.5f) return SenetCell.TimeShard;
         }
         return board.CellAt(index);
     }
@@ -382,6 +399,11 @@ public sealed class SenetBoardUI : MonoBehaviour
             GUI.color = previous;
             float flood = FloodAlpha(i);
             if (flood > 0f) DrawFlood(new Rect(r.x, r.y, r.width, r.height + side.height), flood);
+            if (board.CellAt(i) == SenetCell.TimeShard || board.HasPaintedShard(i))
+            {
+                int shard = 3 * scale;
+                DrawColor(new Rect(r.center.x - shard / 2f, r.center.y - shard / 2f, shard, shard), ShardMarker);
+            }
             GUI.Label(new Rect(r.x + 3, r.y + 1, 30, 17), (i + 1).ToString(), cellNumber);
         }
 
@@ -413,15 +435,15 @@ public sealed class SenetBoardUI : MonoBehaviour
         var phase = cards.Phase;
         var motion = flow.BoardCardMotion;
         float elapsed = motion == shownCardMotion ? cardMotionElapsed : 0f;
-        bool collecting = motion != null && motion.Collecting && elapsed >= CardTravelSeconds(motion) + CardContactSeconds;
+        bool collecting = motion != null && motion.Collecting && elapsed >= CardSweepStart(motion);
         bool enabled = GUI.enabled;
-        bool canAct = enabled && flow.State == GameState.Board && !flow.BoardMoving && !Animating && motion == null;
-        string prompt = board.Completed ? "관문 통과" : board.RestPending ? "마른 칸에서 한 턴 쉽니다."
+        bool canAct = enabled && flow.State == GameState.Board && !flow.BoardMoving && !Animating && motion == null && !TimeControl.IsStopped;
+        string prompt = board.Completed ? "관문 통과"
             : phase switch
             {
-                TimeCardPhase.Play => "손에서 시간패 한 장을 내세요.",
+                TimeCardPhase.Play => "손패를 바닥의 짝 위로 끌어 놓으세요.",
                 TimeCardPhase.MatchPlayed => "낸 패와 짝지을 바닥패를 고르세요.",
-                TimeCardPhase.Reveal => "덱에서 시간패 한 장을 뒤집으세요.",
+                TimeCardPhase.Reveal => "덱에서 시간패를 뒤집는 중…",
                 TimeCardPhase.MatchRevealed => "뒤집은 패와 짝지을 바닥패를 고르세요.",
                 _ => cards.Foul ? "뻑! 세 장이 남았습니다.   ·   0칸" : $"{cards.Points}점   ·   {cards.Points}칸 전진"
             };
@@ -446,51 +468,56 @@ public sealed class SenetBoardUI : MonoBehaviour
             GUI.Label(new Rect(panel.x, panel.y + 47, panel.width, 22), $"직전 턴 {board.LastDistance}칸{gain}");
         }
 
-        GUI.enabled = canAct;
-        if (GUI.Button(new Rect(panel.xMax - buttonWidth, panel.y + 1, buttonWidth, 25),
-                showCollection && motion == null ? "바닥패 보기" : $"먹은 패 {motion?.CollectionCountBefore ?? cards.Captured.Count}장"))
-            showCollection = !showCollection;
-
         bool pickingMatch = phase == TimeCardPhase.MatchPlayed || phase == TimeCardPhase.MatchRevealed;
-        bool collectionVisible = showCollection && !pickingMatch && motion == null;
-        GUI.enabled = enabled;
         int bossCount = motion?.BossCollectionCountBefore ?? cards.BossCaptured.Count;
-        GUI.Label(new Rect(panel.x, panel.y + 68, panel.width, 22), $"보스가 먹은 패 {bossCount}장");
-        var bossRow = new Rect(panel.x, panel.y + 90, panel.width, 86f);
-        DrawCardRow(bossRow, cards.BossCaptured, ref bossCollectionScroll, false, bossCount);
-        GUI.Label(new Rect(panel.x, bossRow.yMax, panel.width, 22), collectionVisible ? "먹은 패" : "바닥패");
-        float handHeight = panel.height >= 470 ? CardRowHeight : 86f;
-        var tableArea = new Rect(panel.x, bossRow.yMax + 22f, panel.width,
-            Mathf.Max(1f, panel.height - handHeight - 259f));
-        var table = motion?.TableBefore ?? cards.Table;
+        GUI.Label(new Rect(panel.x, panel.y + 65, panel.width, 18), $"보스가 먹은 패 {bossCount}장");
+        var bossRow = new Rect(panel.x, panel.y + 83, panel.width, 86f);
+        FollowNewCaptures(bossRow, bossCount, ref shownBossCapturedCount, ref bossCollectionScroll);
+        DrawCardRow(bossRow, cards.BossCaptured, ref bossCollectionScroll, bossCount);
+
+        var collectionRow = new Rect(panel.x, panel.yMax - 121f, panel.width, 86f);
+        var handRow = new Rect(panel.x, collectionRow.y - CardRowHeight - 20f, panel.width, CardRowHeight);
+        var tableArea = new Rect(panel.x, bossRow.yMax + 19f, panel.width, handRow.y - bossRow.yMax - 39f);
+        GUI.Label(new Rect(panel.x, bossRow.yMax, panel.width, 19), "바닥패");
+        DrawColor(tableArea, new Color(0.075f, 0.085f, 0.12f));
+        var table = motion?.TableBefore ?? cards.DisplayTable;
         var tableLayout = new TableCardLayout(tableArea, table);
         Rect? incomingSlot = null;
         if (motion != null && motion.TableIndex == table.Count && motion.Face.HasValue)
             incomingSlot = new TableCardLayout(tableArea, table, motion.Face).Slot(motion.TableIndex);
 
-        int match = collectionVisible
-            ? DrawCardRow(tableArea, cards.Captured, ref collectionScroll, false)
-            : DrawTableCards(tableLayout, table, cards, motion, canAct && pickingMatch, collecting);
+        bool canDrag = canAct && !board.Completed && phase == TimeCardPhase.Play;
+        if (HandleHandDrag(cards, handRow, tableLayout, canDrag)) return;
+        TimeCard? dragged = draggedHand >= 0 ? cards.Hand[draggedHand] : (TimeCard?)null;
+        if (dragged.HasValue && !cards.HasMatch(dragged.Value))
+            GUI.Box(tableLayout.Center, "여기에 놓기");
+        int match = DrawTableCards(tableLayout, table, cards, motion, canAct && pickingMatch, collecting, dragged);
 
-        GUI.Label(new Rect(panel.x, tableArea.yMax, panel.width, 22), "손패");
-        var handRow = new Rect(panel.x, tableArea.yMax + 22, panel.width, handHeight);
+        GUI.Label(new Rect(panel.x, handRow.y - 20f, panel.width, 20f), "손패");
         float motionHandScroll = handScroll.x;
-        int hand = DrawCardRow(handRow, cards.Hand, ref handScroll,
-            canAct && !board.RestPending && !board.Completed && phase == TimeCardPhase.Play);
+        bool returning = returningHand >= 0 && Time.unscaledTime - returnStarted < ReturnSeconds;
+        int hiddenHand = draggedHand >= 0 ? draggedHand : returning ? returningHand : -1;
+        DrawCardRow(handRow, cards.Hand, ref handScroll, cards.Hand.Count, hiddenHand);
+
+        int collected = motion?.CollectionCountBefore ?? cards.ShownCapturedCount;
+        GUI.Label(new Rect(panel.x, collectionRow.y - 20f, panel.width, 20f), $"내가 먹은 패 {collected}장");
+        FollowNewCaptures(collectionRow, collected, ref shownCapturedCount, ref collectionScroll);
+        DrawCardRow(collectionRow, cards.Captured, ref collectionScroll, collected);
 
         GUI.enabled = canAct;
-        string action = board.Completed ? "계속" : board.RestPending ? "한 턴 쉬기"
-            : phase == TimeCardPhase.Reveal ? "한 장 뒤집기" : phase == TimeCardPhase.Result
+        string action = board.Completed ? "계속"
+            : phase == TimeCardPhase.ReadyToAdvance
             ? (cards.Points == 0 ? "턴 마치기" : $"{cards.Points}칸 전진") : null;
-        var actionRect = new Rect(panel.x, handRow.yMax + 3, buttonWidth, 30);
+        var actionRect = new Rect(panel.x, collectionRow.yMax + 5f, buttonWidth, 30);
         bool clicked = motion == null && action != null && GUI.Button(actionRect, action);
         GUI.enabled = enabled;
 
-        GUI.Label(new Rect(panel.x + buttonWidth + 8, handRow.yMax + 7, panel.width - buttonWidth - 8, 22),
+        GUI.Label(new Rect(panel.x + buttonWidth + 8, actionRect.y + 4f, panel.width - buttonWidth - 8, 22),
             cards.DeckCount == 0 ? "덱 0장 · 다음 드로우 시 재섞기" : $"덱 {cards.DeckCount}장");
 
+        if (!collecting) DrawStagedTakes(tableLayout, table, motion?.StagedTakes ?? cards.StagedTakes);
         if (motion != null)
-            DrawCardMotion(motion, elapsed, tableLayout, handRow, motionHandScroll, actionRect, incomingSlot);
+            DrawCardMotion(motion, elapsed, tableLayout, handRow, motionHandScroll, collectionRow, incomingSlot);
         else if (pickingMatch && cards.Active.HasValue)
             DrawCard(tableLayout.Center, cards.Active.Value, false);
         else if (cards.PendingCard.HasValue)
@@ -500,18 +527,92 @@ public sealed class SenetBoardUI : MonoBehaviour
             DrawCard(pending, cards.PendingCard.Value, false);
         }
 
-        if (match >= 0) flow.ChooseBoardMatch(match);
-        else if (hand >= 0)
+        if (dragged.HasValue) DrawCard(DraggedRect(handRow), dragged.Value, false);
+        else if (returning && returningHand < cards.Hand.Count)
         {
-            showCollection = false;
-            flow.PlayBoardCard(hand);
+            float t = Mathf.Clamp01((Time.unscaledTime - returnStarted) / ReturnSeconds);
+            var target = HandSlot(handRow, returningHand);
+            DrawCard(new Rect(Vector2.Lerp(returnFrom.position, target.position, t), target.size),
+                cards.Hand[returningHand], false);
         }
+
+        if (match >= 0) flow.ChooseBoardMatch(match);
         else if (clicked)
         {
             if (board.Completed) flow.ContinueAfterBoard();
-            else if (!board.RestPending && phase == TimeCardPhase.Reveal) flow.RevealBoardCard();
             else flow.FinishBoardTurn();
         }
+    }
+
+    Rect HandSlot(Rect row, int index) => new(row.x + index * 70f - handScroll.x, row.y, 64f, 118f);
+
+    Rect DraggedRect(Rect row)
+    {
+        var rect = HandSlot(row, draggedHand);
+        rect.center = dragPosition;
+        return rect;
+    }
+
+    bool HandleHandDrag(TimeCardTurn cards, Rect handRow, TableCardLayout layout, bool canDrag)
+    {
+        var input = Event.current;
+        int control = GUIUtility.GetControlID(FocusType.Passive);
+        if (!canDrag || (draggedHand >= 0 && GUIUtility.hotControl != control))
+        {
+            if (draggedHand >= 0 && GUIUtility.hotControl == control) GUIUtility.hotControl = 0;
+            draggedHand = -1;
+            return false;
+        }
+
+        Vector2 pointer = input.mousePosition;
+        if (input.type == EventType.MouseDown && input.button == 0 && GUIUtility.hotControl == 0 && handRow.Contains(pointer))
+        {
+            for (int i = 0; i < cards.Hand.Count; i++)
+            {
+                if (!HandSlot(handRow, i).Contains(pointer)) continue;
+                draggedHand = i;
+                returningHand = -1;
+                dragPosition = pointer;
+                GUIUtility.hotControl = control;
+                input.Use();
+                break;
+            }
+        }
+        else if (draggedHand >= 0 && input.type == EventType.MouseDrag)
+        {
+            dragPosition = pointer;
+            input.Use();
+        }
+        else if (draggedHand >= 0 && input.type == EventType.MouseUp && input.button == 0)
+        {
+            dragPosition = pointer;
+            Rect source = DraggedRect(handRow);
+            int target = layout.HitTest(pointer);
+            bool played = (target >= 0 || layout.Center.Contains(pointer)) &&
+                flow.DropBoardCard(draggedHand, target >= 0 ? target : (int?)null);
+            if (played)
+            {
+                droppedMotion = flow.BoardCardMotion;
+                droppedFrom = source;
+            }
+            else
+            {
+                returningHand = draggedHand;
+                returnFrom = source;
+                returnStarted = Time.unscaledTime;
+            }
+            draggedHand = -1;
+            GUIUtility.hotControl = 0;
+            input.Use();
+            return played;
+        }
+        return false;
+    }
+
+    static void FollowNewCaptures(Rect row, int count, ref int shown, ref Vector2 offset)
+    {
+        if (count > shown) offset.x = Mathf.Max(0f, count * 38f - row.width);
+        shown = count;
     }
 
     static string CardResult(string slot, TimeCard? card, bool matched, bool choosing) =>
@@ -521,6 +622,7 @@ public sealed class SenetBoardUI : MonoBehaviour
     {
         public readonly Rect Area;
         readonly Rect[] slots;
+        readonly int[] choices;
         readonly Vector2 size;
 
         public TableCardLayout(Rect area, IReadOnlyList<TimeCard> table, TimeCard? incoming = null)
@@ -528,6 +630,7 @@ public sealed class SenetBoardUI : MonoBehaviour
             Area = area;
             int count = table.Count + (incoming.HasValue ? 1 : 0);
             slots = new Rect[count];
+            choices = new int[count];
             var groups = new List<List<int>>();
             var regularGroups = new Dictionary<int, List<int>>();
             for (int i = 0; i < count; i++)
@@ -545,7 +648,7 @@ public sealed class SenetBoardUI : MonoBehaviour
 
             int n = groups.Count;
             int maxDepth = n == 0 ? 0 : groups.Max(group => group.Count - 1);
-            float span = Mathf.Min(area.width, area.height) - 30f;
+            float span = Mathf.Min(area.width, area.height) - 12f;
             float sine = n > 1 ? Mathf.Sin(Mathf.PI / n) : 1f;
             float stackExtra = maxDepth * 9f;
             float scale = Mathf.Clamp((span * sine - stackExtra - 5f) / (110f + 95f * sine), 0.34f, 1f);
@@ -555,22 +658,32 @@ public sealed class SenetBoardUI : MonoBehaviour
             for (int g = 0; g < n; g++)
             {
                 float angle = 2f * Mathf.PI * g / n + (n == 2 ? Mathf.PI / 2f : 0f);
-                Vector2 anchor = area.center + (n < 2 ? Vector2.zero : new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle)) * radius);
+                Vector2 anchor = area.center + new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle)) * radius;
+                if (n == 1) anchor.x -= radius;
                 var group = groups[g];
                 for (int j = 0; j < group.Count; j++)
                 {
                     Vector2 fan = new Vector2(spread, 0f) * (j - (group.Count - 1) / 2f);
                     slots[group[j]] = new Rect(anchor + fan - size / 2f, size);
+                    choices[group[j]] = group.Count >= 3 ? group[0] : group[j];
                 }
             }
         }
 
         public Rect Center => new(Area.center - size / 2f, size);
         public Rect Slot(int index) => slots[index];
+        public int Choice(int index) => choices[index];
+
+        public int HitTest(Vector2 pointer)
+        {
+            for (int i = slots.Length - 1; i >= 0; i--)
+                if (slots[i].Contains(pointer)) return choices[i];
+            return -1;
+        }
     }
 
     int DrawTableCards(TableCardLayout layout, IReadOnlyList<TimeCard> table, TimeCardTurn cards,
-        TimeCardMotion motion, bool canPick, bool collecting)
+        TimeCardMotion motion, bool canPick, bool collecting, TimeCard? dragged)
     {
         int chosen = -1;
         // A fan's exposed left strip stays selectable when the next card covers its right side.
@@ -578,8 +691,9 @@ public sealed class SenetBoardUI : MonoBehaviour
         {
             if (collecting && motion.Taken.Contains(table[i])) continue;
             int count = table.Count(card => card.SameHour(table[i]));
-            int choice = count >= 3 ? Enumerable.Range(0, i + 1).First(j => table[i].SameHour(table[j])) : i;
-            bool matching = motion == null && cards.CanMatch(choice);
+            int choice = cards.TableIndexOf(table[layout.Choice(i)]);
+            bool matching = motion == null && (dragged.HasValue
+                ? cards.CanMatch(dragged.Value, choice) : cards.CanMatch(choice));
             var slot = layout.Slot(i);
             var hit = slot;
             for (int j = i + 1; j < table.Count; j++)
@@ -596,8 +710,29 @@ public sealed class SenetBoardUI : MonoBehaviour
         return chosen;
     }
 
+    void DrawStagedTakes(TableCardLayout layout, IReadOnlyList<TimeCard> table, IReadOnlyList<TimeCardTake> takes)
+    {
+        foreach (var take in takes)
+        {
+            var slot = TakeSlot(layout, table, take);
+            foreach (var card in take.Cards)
+            {
+                if (table.Contains(card)) continue;
+                slot.position += new Vector2(7f, -6f);
+                DrawCard(slot, card, false);
+            }
+        }
+    }
+
+    static Rect TakeSlot(TableCardLayout layout, IReadOnlyList<TimeCard> table, TimeCardTake take)
+    {
+        for (int i = 0; i < table.Count; i++)
+            if (table[i].Id == take.Anchor.Id) return layout.Slot(i);
+        return layout.Center;
+    }
+
     void DrawCardMotion(TimeCardMotion motion, float elapsed, TableCardLayout layout, Rect handRow,
-        float handOffset, Rect actionRect, Rect? incomingSlot)
+        float handOffset, Rect collectionRow, Rect? incomingSlot)
     {
         var to = incomingSlot ?? (motion.TableIndex < 0 ? layout.Center : layout.Slot(motion.TableIndex));
         var from = to;
@@ -607,14 +742,16 @@ public sealed class SenetBoardUI : MonoBehaviour
                 float width = handRow.height >= CardRowHeight ? 64f : 32f;
                 from = new Rect(handRow.x + motion.HandIndex * (width + 6f) - handOffset,
                     handRow.y, width, width * 1.5f + 22f);
+                if (motion == droppedMotion) from = droppedFrom;
                 break;
             case TimeCardMotionSource.Deck:
-                from.center = new Vector2(actionRect.xMax + to.width / 2f + 8f, actionRect.y);
+                from = layout.Center;
                 break;
             case TimeCardMotionSource.Boss:
                 from.center = new Vector2(layout.Center.center.x, layout.Area.y - 14f);
                 break;
             case TimeCardMotionSource.BossCollect:
+            case TimeCardMotionSource.PlayerCollect:
                 break;
             default:
                 from = layout.Center;
@@ -622,23 +759,24 @@ public sealed class SenetBoardUI : MonoBehaviour
         }
 
         float travel = CardTravelSeconds(motion);
-        float t = Mathf.Clamp01(elapsed / travel);
-        float afterImpact = elapsed - travel;
-        float sweep = Mathf.Clamp01((afterImpact - CardContactSeconds) / CardCollectSeconds);
-        if (motion.Collecting && sweep > 0f)
+        float sweepStart = CardSweepStart(motion);
+        float sweep = Mathf.Clamp01((elapsed - sweepStart) / CardCollectSeconds);
+        if (motion.Collecting && elapsed >= sweepStart)
         {
             Vector2 exit = motion.IsBoss ? new Vector2(layout.Area.x + 52f, layout.Area.y - 58f)
-                : new Vector2(handRow.center.x, handRow.y + 30f);
-            float slide = sweep * sweep;
-            var pair = to;
-            pair.center = Vector2.Lerp(to.center, exit, slide);
+                : collectionRow.center;
+            float slide = sweep * sweep * (3f - 2f * sweep);
             var previousColor = GUI.color;
-            GUI.color = new Color(previousColor.r, previousColor.g, previousColor.b, 1f - sweep * 0.9f);
-            foreach (var card in motion.Taken)
+            GUI.color = new Color(previousColor.r, previousColor.g, previousColor.b, 1f - Mathf.InverseLerp(0.65f, 1f, sweep) * 0.9f);
+            foreach (var take in motion.StagedTakes)
             {
-                if (motion.IsBoss && !motion.TableBefore.Contains(card)) DrawMotionCard(pair, null);
-                else DrawCard(pair, card, false);
-                pair.position += new Vector2(6f, -6f);
+                var pair = TakeSlot(layout, motion.TableBefore, take);
+                pair.center = Vector2.Lerp(pair.center, exit, slide);
+                foreach (var card in take.Cards)
+                {
+                    DrawCard(pair, card, false);
+                    pair.position += new Vector2(6f, -6f);
+                }
             }
             GUI.color = previousColor;
             var popColor = GUI.color;
@@ -648,6 +786,8 @@ public sealed class SenetBoardUI : MonoBehaviour
             return;
         }
 
+        float t = Mathf.Clamp01(elapsed / travel);
+        float afterImpact = elapsed - travel;
         float flight = t * t * (3f - 2f * t);
         var flying = new Rect(Vector2.Lerp(from.position, to.position, flight), Vector2.Lerp(from.size, to.size, flight));
         flying.y -= Mathf.Sin(Mathf.PI * t) * (motion.IsBoss ? 8f : 24f);
@@ -668,7 +808,7 @@ public sealed class SenetBoardUI : MonoBehaviour
         // 뻑은 붉게 떨리고, 착지 순간 테두리가 번져 나가며 특수패는 금빛으로 빛난다
         if (motion.Foul && afterImpact >= 0f)
             flying.x += Mathf.Sin(Time.unscaledTime * 90f) * 4f * (1f - Mathf.Clamp01(afterImpact / 0.25f));
-        DrawMotionCard(flying, flipped && (!motion.IsBoss || afterImpact >= 0f) ? motion.Face : null);
+        DrawMotionCard(flying, flipped ? motion.Face : null);
         if (afterImpact >= 0f)
         {
             Color edge = motion.Foul ? FoulRed : IsSpecialMotion(motion) ? SpecialGold : motion.IsBoss ? FloodColor : ShardMarker;
@@ -697,19 +837,17 @@ public sealed class SenetBoardUI : MonoBehaviour
         DrawFrame(new Rect(center.x - 7f, center.y - 7f, 14f, 14f), ShardMarker, 5, 2);
     }
 
-    int DrawCardRow(Rect row, IReadOnlyList<TimeCard> cards, ref Vector2 offset, bool canClick, int limit = int.MaxValue)
+    void DrawCardRow(Rect row, IReadOnlyList<TimeCard> cards, ref Vector2 offset, int limit, int hiddenIndex = -1)
     {
         float width = row.height >= CardRowHeight ? 64f : 32f;
         float height = width * 1.5f + 22f;
         float stride = width + 6f;
         int count = Mathf.Min(limit, cards.Count);
         var content = new Rect(0, 0, Mathf.Max(row.width, count * stride), height);
-        int chosen = -1;
         offset = GUI.BeginScrollView(row, offset, content);
         for (int i = 0; i < count; i++)
-            if (DrawCard(new Rect(i * stride, 0, width, height), cards[i], canClick)) chosen = i;
+            if (i != hiddenIndex) DrawCard(new Rect(i * stride, 0, width, height), cards[i], false);
         GUI.EndScrollView();
-        return chosen;
     }
 
     bool DrawCard(Rect rect, TimeCard card, bool clickable, bool highlight = false)
@@ -760,11 +898,6 @@ public sealed class SenetBoardUI : MonoBehaviour
         if (cell == SenetCell.Dry && dry) GUI.DrawTextureWithTexCoords(rect, dry, LastTile);
         if (cell == SenetCell.Shop) DrawFrame(rect, ShopMarker, 10 * scale, scale);
         else if (cell == SenetCell.Puzzle) DrawFrame(rect, PuzzleMarker, 8 * scale, scale);
-        else if (cell == SenetCell.TimeShard)
-        {
-            int shard = 3 * scale;
-            DrawColor(new Rect(rect.center.x - shard / 2f, rect.center.y - shard / 2f, shard, shard), ShardMarker);
-        }
         if (cell == SenetCell.Combat) DrawFrame(rect, CombatMarker, 6 * scale, scale);
     }
 

@@ -11,10 +11,10 @@ public sealed class SenetBoard
     readonly Random rng;
     readonly List<int> painted = new();
     readonly List<int> lastAbsorbed = new();
-    readonly List<int> lastWashed = new();
+    readonly HashSet<int> paintedShards = new();
     bool shopVisited;
     int moveTarget;
-    int lastBossTurn;
+
 
     public TimeWallet Time { get; }
     public int Position { get; private set; }
@@ -25,7 +25,7 @@ public sealed class SenetBoard
     public bool HasRemainingMove => Position < moveTarget;
     public TimeCardTurn Cards { get; }
     public int LastGain { get; private set; }
-    public bool RestPending { get; private set; }
+
     public bool ShopPending { get; private set; }
     public SenetCell? Encounter { get; private set; }
     public bool Completed { get; private set; }
@@ -44,8 +44,7 @@ public sealed class SenetBoard
     public int LastPainted { get; private set; } = -1;
     public SenetCell LastPaintedBefore { get; private set; }
     public IReadOnlyList<int> LastAbsorbed => lastAbsorbed;
-    // 이번 턴 수위에 잠겨 사라진 시간 조각 칸
-    public IReadOnlyList<int> LastWashed => lastWashed;
+
 
     public SenetBoard(SenetCell[] cells, CombatBalance.SenetTimeStats stats, TimeWallet time, Random rng = null)
     {
@@ -74,6 +73,7 @@ public sealed class SenetBoard
 
     public SenetCell CellAt(int index) => cells[index];
     public bool IsPainted(int index) => painted.Contains(index);
+    public bool HasPaintedShard(int index) => paintedShards.Contains(index);
     public bool IsFlooded(int index) => index < FloodLevel;
 
     public static int DistanceFor(int faceMask)
@@ -93,10 +93,9 @@ public sealed class SenetBoard
         if (Completed || Encounter.HasValue || ShopPending || HasRemainingMove) return null;
         Turns++;
         LastGain = 0;
-        LastDistance = RestPending ? 0 : distance;
+        LastDistance = distance;
         ClearServantActions();
         Time.Lose(stats.moveCost);
-        RestPending = false;
         moveTarget = Position + Math.Min(LastDistance, Count - 1 - Position);
         AdvanceSegment();
         return Encounter;
@@ -107,13 +106,6 @@ public sealed class SenetBoard
         if (!HasRemainingMove || Completed || ShopPending || Encounter.HasValue) return;
         ClearServantActions();
         AdvanceSegment();
-    }
-
-    public void FinishBossCardTurn(Action<TimeCardMotion> present = null)
-    {
-        if (lastBossTurn == Turns || Completed || ShopPending || Encounter.HasValue || HasRemainingMove) return;
-        lastBossTurn = Turns;
-        Cards.PlayBossTurn(present);
     }
 
     void AdvanceSegment()
@@ -147,12 +139,12 @@ public sealed class SenetBoard
     {
         LastPainted = -1;
         lastAbsorbed.Clear();
-        lastWashed.Clear();
         LastFloodLevel = FloodLevel;
     }
 
     void Land()
     {
+        if (paintedShards.Remove(Position)) Gain(stats.shardTime);
         switch (cells[Position])
         {
             case SenetCell.TimeShard:
@@ -162,9 +154,6 @@ public sealed class SenetBoard
             case SenetCell.Puzzle:
                 Gain(stats.puzzleTime);
                 cells[Position] = SenetCell.Empty;
-                break;
-            case SenetCell.Dry:
-                RestPending = true;
                 break;
             case SenetCell.Combat:
                 Encounter = SenetCell.Combat;
@@ -197,12 +186,6 @@ public sealed class SenetBoard
     void RiseFlood()
     {
         int level = Math.Min(BossIndex, Turns / stats.floodInterval * stats.floodStep);
-        for (int i = FloodLevel; i < level; i++)
-            if (cells[i] == SenetCell.TimeShard)
-            {
-                cells[i] = SenetCell.Empty;
-                lastWashed.Add(i);
-            }
         FloodLevel = Math.Max(FloodLevel, level);
     }
 
@@ -215,17 +198,9 @@ public sealed class SenetBoard
         int target = candidates[rng.Next(candidates.Count)];
         LastPainted = target;
         LastPaintedBefore = cells[target];
+        if (cells[target] == SenetCell.TimeShard) paintedShards.Add(target);
         cells[target] = SenetCell.Water;
         painted.Add(target);
-    }
-
-    // 결전 돌입: 흐르는 시종이 남은 물 장판을 모두 흡수한다. 흡수한 장판 수를 돌려준다
-    public int AbsorbRemainingWater()
-    {
-        int count = painted.Count;
-        foreach (int index in painted) cells[index] = SenetCell.Empty;
-        painted.Clear();
-        return count;
     }
 
     public void CloseShop() => ShopPending = false;

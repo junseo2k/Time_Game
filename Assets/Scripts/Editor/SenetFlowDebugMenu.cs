@@ -54,11 +54,6 @@ static class SenetFlowDebugMenu
     static void PlayCardTurn(GameFlow flow)
     {
         if (flow.State != GameState.Board || flow.Board == null || flow.BoardMoving) return;
-        if (flow.Board.RestPending)
-        {
-            flow.FinishBoardTurn();
-            return;
-        }
 
         var cards = flow.Board.Cards;
         if (cards.Phase == TimeCardPhase.Play && cards.Hand.Count > 0)

@@ -152,17 +152,24 @@ public class GameFlow : MonoBehaviour
 
     public void PlayBoardCard(int index)
     {
-        if (CanUseBoardCards && !Board.RestPending) Board.Cards.Play(index, RecordBoardCardMotion);
+        if (CanUseBoardCards) Board.Cards.Play(index, RecordBoardCardMotion);
     }
+
+    public bool DropBoardCard(int handIndex, int? targetIndex) =>
+        CanUseBoardCards && Board.Cards.TryDrop(handIndex, targetIndex, RecordBoardCardMotion);
 
     public void ChooseBoardMatch(int index)
     {
-        if (CanUseBoardCards && !Board.RestPending) Board.Cards.ChooseMatch(index, RecordBoardCardMotion);
+        if (!CanUseBoardCards) return;
+        Board.Cards.ChooseMatch(index, RecordBoardCardMotion);
+        PrepareBoardAdvance();
     }
 
     public void RevealBoardCard()
     {
-        if (CanUseBoardCards && !Board.RestPending) Board.Cards.Reveal(RecordBoardCardMotion);
+        if (!CanUseBoardCards) return;
+        Board.Cards.Reveal(RecordBoardCardMotion);
+        PrepareBoardAdvance();
     }
 
     public void SetBoardCardAnimation(bool enabled)
@@ -170,14 +177,19 @@ public class GameFlow : MonoBehaviour
         animateBoardCards = enabled;
         if (enabled || boardCardMotions.Count == 0) return;
         boardCardMotions.Clear();
-        CheckBoardCardExhaustion();
+        PrepareBoardAdvance();
     }
 
     public void CompleteBoardCardMotion(TimeCardMotion motion)
     {
         if (motion == null || motion != BoardCardMotion) return;
         boardCardMotions.Dequeue();
-        CheckBoardCardExhaustion();
+        PrepareBoardAdvance();
+    }
+
+    void PrepareBoardAdvance()
+    {
+        if (CanUseBoardCards) Board.Cards.PrepareAdvance(RecordBoardCardMotion);
     }
 
     void CheckBoardCardExhaustion()
@@ -187,7 +199,7 @@ public class GameFlow : MonoBehaviour
 
     public void FinishBoardTurn()
     {
-        if (!CanUseBoardCards || (!Board.RestPending && !Board.Cards.Finish())) return;
+        if (!CanUseBoardCards || !Board.Cards.Finish()) return;
         Board.AdvanceTurn(Board.Cards.Points);
         PresentBoardMove();
     }
@@ -330,10 +342,7 @@ public class GameFlow : MonoBehaviour
 
         var duelStats = CombatBalance.Instance.servantDuel;
         if (Board.Grade == GateGrade.Advantage) Run.time.Add(TimeStats.gateAdvantageTime);
-        // 달 = 남은 장판 + 수위에 잠긴 칸. 판에서 흡수한 물은 칸을 말리는 데만 쓰고 달로 치지 않는다 (12/09)
-        int startMoon = Board.AbsorbRemainingWater() * duelStats.moonPerWaterTile
-            + Board.FloodLevel / duelStats.floodedCellsPerMoon;
-        Duel = new ServantDuel(duelStats, Run.time, startMoon, 0,
+        Duel = new ServantDuel(duelStats, Run.time, 0, 0,
             OwnsBoardItem(BoardShopItem.SunStrike), OwnsBoardItem(BoardShopItem.Veil), RelicReduction);
         SetState(GameState.Duel);
         BossEntered?.Invoke();
@@ -422,11 +431,7 @@ public class GameFlow : MonoBehaviour
             Board.ResumeMove();
             PresentBoardMove();
         }
-        else
-        {
-            Board.FinishBossCardTurn(RecordBoardCardMotion);
-            CheckBoardCardExhaustion();
-        }
+        else CheckBoardCardExhaustion();
     }
 
     // 패배·시간 0 = 게임 오버

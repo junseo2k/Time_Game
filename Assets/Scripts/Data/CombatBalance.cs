@@ -14,7 +14,7 @@ public class CombatBalance : ScriptableObject
         [Tooltip("시간 보유량 상한(분)")] [Min(1)] public int timeCap = 60;
         [Tooltip("판 시작 시간(분)")] [Min(0)] public int startTime = 5;
         [Tooltip("시작 어드밴티지 '시간'의 추가 시간(분)")] [Min(0)] public int advantageTime = 20;
-        [Tooltip("시간패 턴을 끝낼 때(마른 칸에서 쉬는 턴 포함) 쓰는 시간(분)")] [Min(0)] public int moveCost = 1;
+        [Tooltip("시간패 턴을 끝낼 때 쓰는 시간(분)")] [Min(0)] public int moveCost = 1;
         [Min(0)] public int shardTime = 3;
         [Tooltip("퍼즐 칸 정화로 돌아오는 시간(분)")] [Min(0)] public int puzzleTime = 5;
         [Min(1)] public int skillBookPrice = 10;
@@ -43,8 +43,6 @@ public class CombatBalance : ScriptableObject
         [Tooltip("빼앗은 물 1당 마른 시종 공격 추가(분)")] [Min(0)] public int dryDamagePerWater = 1;
         [Tooltip("달(물 게이지) 최대. 다 차면 즉사기")] [Min(1)] public int moonMax = 10;
         [Tooltip("흐르는 시종이 결전 중 매 턴 흡수하는 물")] [Min(0)] public int moonPerTurn = 1;
-        [Tooltip("결전 돌입 때 남은 물 장판 1개당 달")] [Min(0)] public int moonPerWaterTile = 1;
-        [Tooltip("결전 돌입 때 수위에 잠긴 칸 몇 개당 달 +1")] [Min(1)] public int floodedCellsPerMoon = 2;
         [Tooltip("마른 시종이 참전하는 결전 턴(1 = 처음부터)")] [Min(1)] public int dryJoinTurn = 2;
         [Tooltip("마른 시종이 한 번에 빼앗는 물. 3턴 흡수량보다 작아야 달이 결국 참")] [Min(0)] public int stealAmount = 2;
         [Tooltip("빼앗은 뒤 플레이어만 공격하는 턴")] [Min(0)] public int stealLockTurns = 3;

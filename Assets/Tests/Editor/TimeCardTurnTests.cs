@@ -15,17 +15,16 @@ public class TimeCardTurnTests
         Assert.That(hours.All(group => group.Count() == 4), Is.True);
         Assert.That(cards.Select(card => card.ArtKey).Distinct().Count(), Is.EqualTo(50));
 
-        var random = new RejectFirstDealRandom();
+        var random = new OpeningDeckInHourOrder();
         var turn = new TimeCardTurn(random);
-        Assert.That(random.Calls, Is.GreaterThan(47 + 44));
         Assert.That(turn.Table.Count, Is.EqualTo(5));
         Assert.That(turn.Table.Any(card => card.IsSpecial), Is.False);
-        Assert.That(turn.Table.GroupBy(card => card.Hour).Max(group => group.Count()), Is.LessThan(4));
+        Assert.That(turn.Table.Select(card => card.Hour).Distinct().Count(), Is.EqualTo(5));
         Assert.That(turn.Hand.Count, Is.EqualTo(6));
         Assert.That(turn.DeckCount, Is.EqualTo(33));
     }
 
-    sealed class RejectFirstDealRandom : Random
+    sealed class OpeningDeckInHourOrder : Random
     {
         public int Calls { get; private set; }
         public override int Next(int maxValue) => ++Calls <= 47 ? maxValue - 1 : base.Next(maxValue);
@@ -44,19 +43,86 @@ public class TimeCardTurnTests
     }
 
     [Test]
-    public void CanPickEitherCardInStartingPair()
+    public void RevealedJokerCanChooseAmongDifferentHours()
     {
-        var turn = Arrange(new[] { 0, 1 }, 2, 8);
+        var turn = Arrange(new[] { 0, 4 }, 8, 48);
+        Assert.That(turn.TryDrop(0, null), Is.True);
+        turn.Reveal();
+        Assert.That(turn.Phase, Is.EqualTo(TimeCardPhase.MatchRevealed));
+
+        turn.ChooseMatch(1);
+
+        Assert.That(turn.Points, Is.EqualTo(2));
+        Assert.That(Ids(turn.Captured), Is.EquivalentTo(new[] { 4, 48 }));
+        Assert.That(Ids(turn.Table), Is.EquivalentTo(new[] { 0, 8 }));
+    }
+
+    [Test]
+    public void DraggedJokerUsesChosenSlotWithoutOpeningAnotherChoice()
+    {
+        var turn = Arrange(new[] { 0, 4 }, 48, 8);
         var motions = new List<TimeCardMotion>();
-        turn.Play(0, motions.Add);
-        Assert.That(turn.Phase, Is.EqualTo(TimeCardPhase.MatchPlayed));
-        Assert.That(motions.Single().TableIndex, Is.EqualTo(-1));
-        turn.ChooseMatch(1, motions.Add);
-        Assert.That(motions[1].TableIndex, Is.EqualTo(1));
+
+        Assert.That(turn.TryDrop(0, 1, motions.Add), Is.True);
+        Assert.That(turn.Phase, Is.EqualTo(TimeCardPhase.Reveal));
+        Assert.That(motions.Single().TableIndex, Is.EqualTo(1));
+        Assert.That(Ids(turn.Captured), Is.EquivalentTo(new[] { 4, 48 }));
+        Assert.That(turn.Points, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void InvalidDropLeavesCardsAndPhaseAlone()
+    {
+        var turn = Arrange(new[] { 0, 4 }, 1, 8);
+
+        Assert.That(turn.TryDrop(0, 1), Is.False);
+        Assert.That(turn.TryDrop(0, null), Is.False);
+        Assert.That(turn.TryDrop(0, 99), Is.False);
+        Assert.That(Ids(turn.Hand), Is.EqualTo(new[] { 1 }));
+        Assert.That(Ids(turn.Table), Is.EqualTo(new[] { 0, 4 }));
+        Assert.That(turn.Phase, Is.EqualTo(TimeCardPhase.Play));
+
+        Assert.That(turn.TryDrop(0, 0), Is.True);
         turn.Reveal();
         Assert.That(turn.Points, Is.EqualTo(1));
-        Assert.That(Ids(turn.Captured), Is.EquivalentTo(new[] { 1, 2 }));
-        Assert.That(Ids(turn.Table), Is.EquivalentTo(new[] { 0, 8 }));
+    }
+
+    [Test]
+    public void BothPairsSweepTogetherOnlyAfterTheDeckLanding()
+    {
+        var turn = Arrange(new[] { 0, 4 }, 1, 5);
+        var motions = new List<TimeCardMotion>();
+
+        Assert.That(turn.TryDrop(0, 0, motions.Add), Is.True);
+        turn.Reveal(motions.Add);
+
+        Assert.That(motions.Select(motion => motion.Source), Is.EqualTo(new[]
+        {
+            TimeCardMotionSource.Hand, TimeCardMotionSource.Deck, TimeCardMotionSource.PlayerCollect
+        }));
+        Assert.That(motions[1].Collecting, Is.False);
+        Assert.That(motions[1].Face.Value.Id, Is.EqualTo(5));
+        Assert.That(motions[1].StagedTakes.Count, Is.EqualTo(1));
+        Assert.That(motions[2].CollectionOnly, Is.True);
+        Assert.That(motions[2].StagedTakes.Count, Is.EqualTo(2));
+        Assert.That(motions[2].Points, Is.EqualTo(2));
+        Assert.That(turn.Points, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void MissedSecondCardLandsBeforeTheFirstPairIsCollected()
+    {
+        var turn = Arrange(new[] { 0 }, 1, 8);
+        var motions = new List<TimeCardMotion>();
+        turn.Play(0, motions.Add);
+        turn.Reveal(motions.Add);
+
+        Assert.That(motions[1].Source, Is.EqualTo(TimeCardMotionSource.Deck));
+        Assert.That(motions[1].StagedTakes.Count, Is.EqualTo(1));
+        Assert.That(motions[2].CollectionOnly, Is.True);
+        Assert.That(Ids(motions[2].TableBefore), Does.Contain(8));
+        Assert.That(Ids(turn.Table), Is.EqualTo(new[] { 8 }));
+        Assert.That(turn.Points, Is.EqualTo(1));
     }
 
     [Test]
@@ -72,6 +138,7 @@ public class TimeCardTurnTests
         Assert.That(turn.Captured, Is.Empty);
         Assert.That(Ids(turn.Table), Is.EquivalentTo(new[] { 0, 1, 2 }));
         Assert.That(turn.CanMatch(new TimeCard(48), 0), Is.False);
+        turn.PrepareAdvance();
         turn.Finish();
 
         Replace(turn, "hand", 3);
@@ -112,11 +179,11 @@ public class TimeCardTurnTests
         var motions = new List<TimeCardMotion>();
         turn.PlayBossTurn(motions.Add);
 
-        Assert.That(motions, Has.Count.EqualTo(2));
-        Assert.That(motions.Select(motion => motion.Points), Is.EqualTo(new[] { 2, 3 }));
-        Assert.That(motions.Select(motion => motion.BossScoreBefore), Is.EqualTo(new[] { 0, 2 }));
-        Assert.That(motions.Select(motion => motion.BossCollectionCountBefore), Is.EqualTo(new[] { 0, 2 }));
-        Assert.That(motions.All(motion => motion.Face == null), Is.True);
+        Assert.That(motions, Has.Count.EqualTo(3));
+        Assert.That(motions.Select(motion => motion.Points), Is.EqualTo(new[] { 0, 0, 5 }));
+        Assert.That(motions.All(motion => motion.BossScoreBefore == 0 && motion.BossCollectionCountBefore == 0), Is.True);
+        Assert.That(motions.Take(2).Select(motion => motion.Face.Value.Id), Is.EqualTo(new[] { 48, 7 }));
+        Assert.That(motions.Last().StagedTakes.Count, Is.EqualTo(2));
         Assert.That(turn.BossScore, Is.EqualTo(5));
         Assert.That(Ids(turn.BossCaptured), Is.EquivalentTo(new[] { 0, 4, 5, 6, 7, 48 }));
         Assert.That(turn.Captured, Is.Empty);
@@ -142,16 +209,16 @@ public class TimeCardTurnTests
         for (int i = 0; i < 8; i++)
         {
             FinishTurn(turn);
+            turn.PrepareAdvance();
             Assert.That(turn.Finish(), Is.True);
-            turn.PlayBossTurn();
         }
         Assert.That(turn.DeckCount, Is.EqualTo(1));
         var before = Ids(turn.Captured);
         Assert.That(before, Is.Not.Empty);
 
         FinishTurn(turn);
+        turn.PrepareAdvance();
         Assert.That(turn.Finish(), Is.True);
-        turn.PlayBossTurn();
 
         Assert.That(turn.DeckCount, Is.GreaterThan(1));
         Assert.That(turn.Hand.Count, Is.EqualTo(6));
@@ -160,6 +227,25 @@ public class TimeCardTurnTests
         Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Length));
         var visible = turn.Hand.Concat(turn.Table).ToArray();
         Assert.That(Ids(visible).Distinct().Count(), Is.EqualTo(visible.Length));
+    }
+
+    [Test]
+    public void PreparationRefillsPlayerBeforeBossAndKeepsResultUntilMove()
+    {
+        var turn = Arrange(new[] { 0, 4 }, 12, 8);
+        Replace(turn, "deck", 21, 5, 16, 8);
+        Replace(turn, "bossHand", 1);
+        FinishTurn(turn);
+
+        turn.PrepareAdvance();
+        turn.PrepareAdvance();
+
+        Assert.That(turn.Phase, Is.EqualTo(TimeCardPhase.ReadyToAdvance));
+        Assert.That(Ids(turn.Hand), Is.EqualTo(new[] { 16 }));
+        Assert.That(Ids(turn.BossCaptured), Does.Contain(5));
+        Assert.That(turn.DeckCount, Is.Zero);
+        Assert.That(turn.Finish(), Is.True);
+        Assert.That(turn.Finish(), Is.False);
     }
 
     static TimeCardTurn Arrange(int[] table, int played, int revealed)

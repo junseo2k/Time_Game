@@ -49,7 +49,7 @@ public class SenetBoardTests
             Assert.That(flow.State, Is.EqualTo(GameState.Board));
             Assert.That(flow.Mob, Is.Null);
             Assert.That(time.Minutes, Is.EqualTo(before));
-            Assert.That(board.Cards.DeckCount, Is.EqualTo(deckBefore - 2));
+            Assert.That(board.Cards.DeckCount, Is.EqualTo(deckBefore));
             Assert.That(board.Position, Is.EqualTo(1));
             Assert.That(board.Encounter, Is.Null);
         }
@@ -174,17 +174,16 @@ public class SenetBoardTests
     }
 
     [Test]
-    public void EveryCardTurnAndDryRestCostsFixedTime()
+    public void DryAndWaterCellsAllowNormalProgress()
     {
         var time = new TimeWallet(60, 10);
-        var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Dry, SenetCell.Combat, SenetCell.Boss }, time: time);
+        var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Dry, SenetCell.Water, SenetCell.Combat, SenetCell.Boss }, time: time);
 
         Assert.That(board.AdvanceTurn(1), Is.Null);
-        Assert.That(board.RestPending, Is.True);
         Assert.That(time.Minutes, Is.EqualTo(9));
 
-        Assert.That(board.AdvanceTurn(0), Is.Null);
-        Assert.That(board.Position, Is.EqualTo(1));
+        Assert.That(board.AdvanceTurn(1), Is.Null);
+        Assert.That(board.Position, Is.EqualTo(2));
         Assert.That(time.Minutes, Is.EqualTo(8));
 
         Assert.That(board.AdvanceTurn(1), Is.EqualTo(SenetCell.Combat));
@@ -236,7 +235,7 @@ public class SenetBoardTests
     }
 
     [Test]
-    public void FloodRisesEvenOnTurnsWithoutMatchesAndWashesShardsAway()
+    public void FloodRisesEvenOnTurnsWithoutMatchesAndKeepsShards()
     {
         var stats = QuietStats();
         stats.floodInterval = 2;
@@ -256,7 +255,9 @@ public class SenetBoardTests
         Assert.That(board.LastFloodLevel, Is.EqualTo(0));
         Assert.That(board.IsFlooded(1), Is.True);
         Assert.That(board.IsFlooded(2), Is.False);
-        Assert.That(board.CellAt(1), Is.EqualTo(SenetCell.Empty), "잠긴 시간 조각은 사라짐");
+        Assert.That(board.CellAt(1), Is.EqualTo(SenetCell.TimeShard));
+        board.AdvanceTurn(1);
+        Assert.That(board.LastGain, Is.EqualTo(stats.shardTime));
         Assert.That(board.CellAt(3), Is.EqualTo(SenetCell.TimeShard));
     }
 
@@ -299,16 +300,17 @@ public class SenetBoardTests
     }
 
     [Test]
-    public void FlowingServantAbsorbsRemainingWaterAtTheGate()
+    public void PaintedTimeShardCanStillBeCollected()
     {
         var stats = QuietStats();
         stats.waterPaintInterval = 1;
-        var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Puzzle, SenetCell.Empty, SenetCell.Boss }, stats);
+        var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Puzzle, SenetCell.TimeShard, SenetCell.Boss }, stats);
         board.AdvanceTurn(1);
         Assert.That(board.PaintedCells, Has.Count.EqualTo(1));
-        Assert.That(board.AbsorbRemainingWater(), Is.EqualTo(1));
-        Assert.That(board.PaintedCells, Is.Empty);
-        Assert.That(board.CellAt(2), Is.EqualTo(SenetCell.Empty));
+        Assert.That(board.HasPaintedShard(2), Is.True);
+        board.AdvanceTurn(1);
+        Assert.That(board.LastGain, Is.EqualTo(stats.shardTime));
+        Assert.That(board.HasPaintedShard(2), Is.False);
     }
 
     [Test]
@@ -367,7 +369,7 @@ public class SenetBoardTests
             int distance = board.LastDistance;
             int turns = board.Turns;
             int deckBefore = board.Cards.DeckCount;
-            Assert.That(deckBefore, Is.EqualTo(33 - 4 * (turns - 1) - 2));
+            Assert.That(deckBefore, Is.EqualTo(33 - 4 * turns));
             int time = board.Time.Minutes;
 
             flow.ExitBoardShop();
@@ -377,9 +379,7 @@ public class SenetBoardTests
             Assert.That(board.Turns, Is.EqualTo(turns));
             Assert.That(board.Time.Minutes, Is.EqualTo(time));
             Assert.That(board.Cards.Hand.Count, Is.EqualTo(6));
-            Assert.That(board.Cards.DeckCount, Is.EqualTo(deckBefore - 2));
-            board.FinishBossCardTurn();
-            Assert.That(board.Cards.DeckCount, Is.EqualTo(deckBefore - 2));
+            Assert.That(board.Cards.DeckCount, Is.EqualTo(deckBefore));
         }
         finally { Object.DestroyImmediate(go); }
     }
@@ -409,7 +409,7 @@ public class SenetBoardTests
             if (flow.BoardCardMotion != null) flow.CompleteBoardCardMotion(flow.BoardCardMotion);
 
             flow.RevealBoardCard();
-            if (flow.BoardCardMotion.Source == TimeCardMotionSource.Center)
+            if (flow.BoardCardMotion.CollectionOnly)
                 flow.CompleteBoardCardMotion(flow.BoardCardMotion);
             var reveal = flow.BoardCardMotion;
             Assert.That(reveal.Source, Is.EqualTo(TimeCardMotionSource.Deck));
@@ -417,9 +417,10 @@ public class SenetBoardTests
             Assert.That(flow.BoardCardMotion, Is.SameAs(reveal));
             flow.CompleteBoardCardMotion(reveal);
             PickMatch(flow);
-            if (flow.BoardCardMotion != null) flow.CompleteBoardCardMotion(flow.BoardCardMotion);
+            if (flow.BoardCardMotion?.IsBoss == false) flow.CompleteBoardCardMotion(flow.BoardCardMotion);
 
             flow.FinishBoardTurn();
+            Assert.That(board.Turns, Is.Zero);
             var firstBossCard = flow.BoardCardMotion;
             Assert.That(firstBossCard.IsBoss, Is.True);
             flow.PlayBoardCard(0);
@@ -434,6 +435,9 @@ public class SenetBoardTests
             if (flow.BoardCardMotion != null) flow.CompleteBoardCardMotion(flow.BoardCardMotion);
 
             Assert.That(flow.BoardCardMotion, Is.Null);
+            Assert.That(board.Turns, Is.Zero);
+            flow.FinishBoardTurn();
+            flow.FinishBoardTurn();
             Assert.That(board.Turns, Is.EqualTo(1));
             Assert.That(board.Cards.DeckCount, Is.EqualTo(29));
         }
@@ -458,7 +462,9 @@ public class SenetBoardTests
         try
         {
             var flow = go.AddComponent<GameFlow>();
-            var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Combat, SenetCell.Boss });
+            var stats = QuietStats();
+            stats.floodInterval = 1;
+            var board = NewBoard(new[] { SenetCell.Empty, SenetCell.Combat, SenetCell.Boss }, stats);
             flow.Run.time = board.Time;
             SetFlowProperty(flow, nameof(GameFlow.Board), board);
             SetFlowProperty(flow, nameof(GameFlow.State), GameState.Board);
@@ -470,6 +476,8 @@ public class SenetBoardTests
 
             Assert.That(board.Position, Is.EqualTo(2));
             Assert.That(flow.State, Is.EqualTo(GameState.Duel));
+            Assert.That(board.FloodLevel, Is.GreaterThan(0));
+            Assert.That(flow.Duel.Moon, Is.Zero);
             Assert.That(board.Cards.DeckCount, Is.EqualTo(33));
             Assert.That(board.Turns, Is.EqualTo(1));
             Assert.That(board.HasRemainingMove, Is.False);
