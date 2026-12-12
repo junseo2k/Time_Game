@@ -68,3 +68,8 @@
 - 한 일: 후보 에셋 무료분을 `ArtSource/AssetCandidates/`(git 제외, README에 라이선스)에 받음. Galmuri11을 TMP(`Resources/Fonts/Galmuri11 SDF`)·IMGUI(`OnGuiArt.UsePixelFont`) 전체 글꼴로 교체. Torone 루프를 BGM으로(시작 선택=story, 판·상점=exploration-1, 몹 전투=combat, 결전=기존대로 멈춤). 메인 메뉴에 크레딧 버튼·패널(CC BY 표기). 가져오기 설정은 `Tools/외부 에셋` 메뉴.
 - 남은 일: 째깍 BGM이 생기면 Torone 임시곡 교체, UI 틀(9-slice) 적용 여부, 아이콘 구매 여부.
 - 바꾼 파일: `GameUI.cs`, `OnGuiArt.cs`, `SenetBoardUI.cs`, `ServantDuelUI.cs`, `MobDuelUI.cs`, `FlowDebugUI.cs`, `SoundPlayer.cs`, `MainMenuUI.cs`, `MenuPanels.cs`, `Editor/ExternalAssetSetup.cs`(새), `Resources/Fonts/Galmuri11.ttf`·`Galmuri11 SDF.asset`·`Galmuri_OFL.txt`, `Resources/Audio/bgm_{start,board,ch1}.ogg`, `.gitignore`
+
+## 2026-12-13 전투 모션 인계
+- 한 일: 96px 시종 서쪽 시트 2장(대기·자루 찍기, 자루 찍기는 승인 전 후보)을 `Assets/Resources/Art/`에 넣음. 전투 화면 모션 연결 인계서 `Docs/Handoff/duel-motions.md` 작성. 같은 날 앞서 `DuelBeatPlayer`·`MobDuelUI`·`ServantDuelUI`에 발 줄 수정과 다가가 때리기(EditMode 72/72, 커밋 안 함)
+- 남은 일: Codex 구현 → Claude 화면 확인. 서쪽 자루 찍기 승인
+- 바꾼 파일: `Assets/Resources/Art/boss_servant19_{idle,tap}_w96.png`, `Docs/Handoff/duel-motions.md`, UI 3개

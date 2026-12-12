@@ -15,7 +15,7 @@ public sealed class ServantDuelUI : MonoBehaviour
     static readonly Color HitTint = new(1f, 0.55f, 0.5f);
     static readonly Color VeilTint = new(0.55f, 0.9f, 1f);
     const int HeroFootY = 55;
-    const int HeroActionFootY = 56;
+    const int HeroAttackFootY = 95; // 공격 시트만 셀이 144px
     const int ServantFootY = 56;
     const float IdleFps = 8f;
     const float StageHeight = 200f;
@@ -34,7 +34,7 @@ public sealed class ServantDuelUI : MonoBehaviour
     [SerializeField, Min(0)] int heroHitFrame = 4;
     [SerializeField, Min(1f)] float hurtFps = 16f;
     [SerializeField, Min(0f)] float recoverSeconds = 0.18f;
-    [SerializeField, Min(0f)] float lungePixels = 90f;
+    [SerializeField, Min(0f)] float strikeGap = 100f; // 때릴 때 두 발 사이 거리
     [SerializeField, Min(0.01f)] float servantStrikeSeconds = 0.6f;
     [SerializeField, Min(0f)] float servantHitAt = 0.3f;
     [SerializeField, Min(0.01f)] float stealSeconds = 0.7f;
@@ -217,17 +217,17 @@ public sealed class ServantDuelUI : MonoBehaviour
         {
             var beat = beats.Beat;
             float t = beats.Elapsed;
-            float lunge = Mathf.Sin(Mathf.PI * beats.Progress) * lungePixels;
+            float targetX = beat.Actor == DuelTarget.Flowing ? FlowingX : DryX;
+            float reach = beats.Approach * Mathf.Max(0f, stage.width * (targetX - HeroX) - strikeGap);
             bool flashing = beats.HitDone && beats.SinceHit < hitFlashSeconds;
             float shake = flashing ? Mathf.Sin(now * 90f) * shakePixels * (1f - beats.SinceHit / hitFlashSeconds) : 0f;
             switch (beat.Kind)
             {
                 case DuelBeatKind.HeroAttack:
                     heroTex = heroAttack;
-                    heroFoot = HeroActionFootY;
+                    heroFoot = HeroAttackFootY;
                     heroFrame = Mathf.Min(OnGuiArt.FrameCount(heroAttack) - 1, Mathf.FloorToInt(t * heroAttackFps));
-                    // 맞는 시종 쪽으로 더 멀리 나간다
-                    heroDx += lunge * (beat.Actor == DuelTarget.Flowing ? 1.5f : 2.2f);
+                    heroDx += reach;
                     if (flashing)
                     {
                         if (beat.Actor == DuelTarget.Flowing) { flowingTint = HitTint; flowingShake = shake; }
@@ -243,13 +243,12 @@ public sealed class ServantDuelUI : MonoBehaviour
                     if (beats.HitDone) flowingTint = Color.Lerp(flowingTint, Color.white, 0.5f);
                     break;
                 default:
-                    float strike = lunge * (beat.Actor == DuelTarget.Flowing ? 2.4f : 3.6f);
-                    if (beat.Actor == DuelTarget.Flowing) flowingDx -= strike;
-                    else dryDx -= strike;
+                    if (beat.Actor == DuelTarget.Flowing) flowingDx -= reach;
+                    else dryDx -= reach;
                     if (beats.HitDone && beat.Kind != DuelBeatKind.EnemyBlocked)
                     {
                         heroTex = heroHurt;
-                        heroFoot = HeroActionFootY;
+                        heroFoot = HeroFootY;
                         heroFrame = Mathf.Min(OnGuiArt.FrameCount(heroHurt) - 1, Mathf.FloorToInt(beats.SinceHit * hurtFps));
                         if (flashing) heroTint = HitTint;
                     }

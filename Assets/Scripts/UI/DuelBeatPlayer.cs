@@ -19,6 +19,10 @@ public sealed class DuelBeatPlayer
     public float Elapsed => Active ? Time.unscaledTime - start : 0f;
     public float Progress => Active && Duration > 0f ? Mathf.Clamp01(Elapsed / Duration) : 0f;
     public float SinceHit => Time.unscaledTime - HitTime;
+    // 때리는 쪽이 다가간 정도(0~1): 타격 직전에 도착해 머물다가 박자 끝에 제자리로 돌아온다
+    public float Approach => Active ? Mathf.SmoothStep(0f, 1f, Mathf.Min(
+        Elapsed / Mathf.Max(0.01f, hitAt * 0.8f),
+        (Duration - Elapsed) / Mathf.Max(0.01f, Mathf.Min(0.2f, Duration - hitAt)))) : 0f;
 
     public void Reset()
     {

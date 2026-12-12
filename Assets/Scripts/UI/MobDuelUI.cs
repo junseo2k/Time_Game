@@ -8,8 +8,10 @@ public sealed class MobDuelUI : MonoBehaviour
     const string ClashFx = "fx_sword_clash";
     const int LogLines = 5;
     const int HeroFootY = 55;
-    const int HeroActionFootY = 56;
+    const int HeroAttackFootY = 95; // 공격 시트만 셀이 144px
+    const float HeroX = 0.3f, MobX = 0.7f;
     const int MobFootY = 44;
+    const int MobSlashFootY = 48; // 베기 시트는 셀이 56px
     static readonly Color MobColor = new(0.88f, 0.42f, 0.32f);
     static readonly Color HitTint = new(1f, 0.55f, 0.5f);
     static readonly Color VeilTint = new(0.55f, 0.9f, 1f);
@@ -32,7 +34,7 @@ public sealed class MobDuelUI : MonoBehaviour
     [SerializeField, Min(1f)] float enemyAttackFps = 12f;
     [SerializeField, Min(0)] int enemyHitFrame = 4;
     [SerializeField, Min(1f)] float hurtFps = 16f;
-    [SerializeField, Min(0f)] float lungePixels = 56f;
+    [SerializeField, Min(0f)] float strikeGap = 100f; // 때릴 때 두 발 사이 거리
     [SerializeField, Min(0f)] float recoverSeconds = 0.18f;
     [SerializeField, Min(0f)] float hitFlashSeconds = 0.18f;
     [SerializeField, Min(0f)] float shakePixels = 5f;
@@ -274,7 +276,7 @@ public sealed class MobDuelUI : MonoBehaviour
 
         Texture2D heroTex = hero, mobTex = mob;
         int heroFrame = idleFrame, mobFrame = idleFrame;
-        int heroFoot = HeroFootY;
+        int heroFoot = HeroFootY, mobFoot = MobFootY;
         float heroDx = -slide * slideInPixels, mobDx = slide * slideInPixels;
         Color heroTint = Color.white, mobTint = Color.white;
         Vector2 mobShake = Vector2.zero, heroShake = Vector2.zero;
@@ -282,16 +284,16 @@ public sealed class MobDuelUI : MonoBehaviour
         if (beats.Active)
         {
             float t = beats.Elapsed;
-            float lunge = Mathf.Sin(Mathf.PI * beats.Progress) * lungePixels;
+            float reach = beats.Approach * Mathf.Max(0f, stage.width * (MobX - HeroX) - strikeGap);
             bool flashing = beats.HitDone && beats.SinceHit < hitFlashSeconds;
             float shake = flashing ? Mathf.Sin(now * 90f) * shakePixels * (1f - beats.SinceHit / hitFlashSeconds) : 0f;
             switch (beats.Beat.Kind)
             {
                 case DuelBeatKind.HeroAttack:
                     heroTex = heroAttack;
-                    heroFoot = HeroActionFootY;
+                    heroFoot = HeroAttackFootY;
                     heroFrame = Mathf.Min(OnGuiArt.FrameCount(heroAttack) - 1, Mathf.FloorToInt(t * heroAttackFps));
-                    heroDx += lunge;
+                    heroDx += reach;
                     if (flashing) { mobTint = HitTint; mobShake = new Vector2(shake, 0f); }
                     break;
                 case DuelBeatKind.HeroVeil:
@@ -299,12 +301,13 @@ public sealed class MobDuelUI : MonoBehaviour
                     break;
                 default:
                     mobTex = mobSlash;
+                    mobFoot = MobSlashFootY;
                     mobFrame = Mathf.Min(OnGuiArt.FrameCount(mobSlash) - 1, Mathf.FloorToInt(t * enemyAttackFps));
-                    mobDx -= lunge;
+                    mobDx -= reach;
                     if (beats.HitDone && beats.Beat.Kind == DuelBeatKind.EnemyAttack)
                     {
                         heroTex = heroHurt;
-                        heroFoot = HeroActionFootY;
+                        heroFoot = HeroFootY;
                         heroFrame = Mathf.Min(OnGuiArt.FrameCount(heroHurt) - 1, Mathf.FloorToInt(beats.SinceHit * hurtFps));
                         if (flashing) { heroTint = HitTint; heroShake = new Vector2(shake, 0f); }
                     }
@@ -314,7 +317,7 @@ public sealed class MobDuelUI : MonoBehaviour
         }
 
         if (heroTex)
-            OnGuiArt.DrawTinted(OnGuiArt.FeetRect(heroTex, new Vector2(stage.x + stage.width * 0.3f + heroDx + heroShake.x, groundY), heroScale, heroFoot),
+            OnGuiArt.DrawTinted(OnGuiArt.FeetRect(heroTex, new Vector2(stage.x + stage.width * HeroX + heroDx + heroShake.x, groundY), heroScale, heroFoot),
                 heroTex, heroFrame, heroTint);
 
         // 마지막 일격을 맞은 몹은 번쩍인 뒤 서서히 사라진다
@@ -323,7 +326,7 @@ public sealed class MobDuelUI : MonoBehaviour
         if (mobTex && (shownHp > 0 || dying))
         {
             if (dying) mobTint.a = 1f - Mathf.Clamp01(beats.SinceHit / deathFadeSeconds);
-            OnGuiArt.DrawTinted(OnGuiArt.FeetRect(mobTex, new Vector2(stage.x + stage.width * 0.7f + mobDx + mobShake.x, groundY), mobScale, MobFootY),
+            OnGuiArt.DrawTinted(OnGuiArt.FeetRect(mobTex, new Vector2(stage.x + stage.width * MobX + mobDx + mobShake.x, groundY), mobScale, mobFoot),
                 mobTex, mobFrame, mobTint);
         }
     }
