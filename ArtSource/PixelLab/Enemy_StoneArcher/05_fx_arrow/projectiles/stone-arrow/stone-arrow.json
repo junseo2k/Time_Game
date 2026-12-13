@@ -1,0 +1,105 @@
+{
+ "frames": [
+  {
+   "filename": "stone-arrow 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 9
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 9
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 9
+   },
+   "duration": 83
+  },
+  {
+   "filename": "stone-arrow 1",
+   "frame": {
+    "x": 26,
+    "y": 0,
+    "w": 26,
+    "h": 9
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 9
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 9
+   },
+   "duration": 83
+  },
+  {
+   "filename": "stone-arrow 2",
+   "frame": {
+    "x": 0,
+    "y": 9,
+    "w": 26,
+    "h": 9
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 9
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 9
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "stone-arrow.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 52,
+   "h": 18
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "stone-arrow",
+    "from": 0,
+    "to": 2,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "projectiles/stone-arrow",
+   "name": "Stone arrow",
+   "fps": 12,
+   "loop": true,
+   "frames": 3,
+   "frameSize": [
+    26,
+    9
+   ],
+   "pivot": [
+    23,
+    4
+   ],
+   "columns": 2
+  }
+ }
+}

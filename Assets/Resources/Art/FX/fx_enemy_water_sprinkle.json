@@ -1,0 +1,281 @@
+{
+ "frames": [
+  {
+   "filename": "bucket-sprinkle 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 1",
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 2",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 3",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 4",
+   "frame": {
+    "x": 56,
+    "y": 36,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 5",
+   "frame": {
+    "x": 112,
+    "y": 36,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 6",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 7",
+   "frame": {
+    "x": 56,
+    "y": 72,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 8",
+   "frame": {
+    "x": 112,
+    "y": 72,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 9",
+   "frame": {
+    "x": 0,
+    "y": 108,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bucket-sprinkle 10",
+   "frame": {
+    "x": 56,
+    "y": 108,
+    "w": 56,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 36
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "fx_enemy_water_sprinkle.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 168,
+   "h": 144
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "bucket-sprinkle",
+    "from": 0,
+    "to": 10,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "water/bucket-sprinkle",
+   "name": "Bucket sprinkle",
+   "fps": 12,
+   "loop": false,
+   "frames": 11,
+   "frameSize": [
+    56,
+    36
+   ],
+   "pivot": [
+    6,
+    22
+   ],
+   "columns": 3
+  }
+ }
+}
