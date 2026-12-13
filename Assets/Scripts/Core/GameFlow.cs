@@ -7,8 +7,8 @@ public enum StartAdvantage { Time }
 public enum BoardShopItem { SunStrike, Veil, Relic }
 public enum ChapterScene { Rebirth, FirstBossIntro, FirstBossVictory }
 
-// 한 판 흐름: 시작 특성 → 세네트 판 → 전투 칸 턴제 / 관문 결전 → 판 복귀 → 마지막 관문 통과 → 결과
-// 패배 또는 시간 0 = 게임 오버 → 다음 날 18:00 새 판 (2026-12-08 전투 전면 턴제)
+// 한 판 흐름: 시작 특성 → 세네트 판 → 실시간 전투 칸 / 관문 결전 → 판 복귀 → 마지막 관문 통과 → 결과
+// 패배 또는 시간 0 = 게임 오버 → 다음 날 18:00 새 판
 public class GameFlow : MonoBehaviour
 {
     [SerializeField] SenetBoardDefinition[] senetBoards;
@@ -49,6 +49,7 @@ public class GameFlow : MonoBehaviour
     public bool TryPeekDuelBeat(out DuelBeat beat) => duelBeats.TryPeek(out beat);
     Action<TimeCardMotion> RecordBoardCardMotion => animateBoardCards ? boardCardMotions.Enqueue : (Action<TimeCardMotion>)null;
     int boardIndex;
+    ActionEncounter actionEncounter;
     static CombatBalance.SenetTimeStats TimeStats => CombatBalance.Instance.senetTime;
 
     public int Stage => Run.stage;
@@ -233,7 +234,7 @@ public class GameFlow : MonoBehaviour
 
         int firstStage = boardIndex * (roomsPerBoss + 1) + 1;
         victoryDialogueStarted = false;
-        // ponytail: 20시 이후 관문 결전 규칙이 정해지기 전까지 다른 판의 관문도 일반몹 턴제로 대신한다
+        // ponytail: 20시 이후 관문 결전 규칙이 정해지기 전까지 다른 판의 관문도 일반몹 전투로 대신한다
         if (encounter == SenetCell.Boss && boardIndex == 0) StartServantDuel(firstStage + roomsPerBoss);
         else StartMobDuel(firstStage);
     }
@@ -268,13 +269,12 @@ public class GameFlow : MonoBehaviour
 
     int RelicReduction => OwnsBoardItem(BoardShopItem.Relic) ? TimeStats.relicDamageReduction : 0;
 
-    // 전투 칸: 칼 맞댐 연출 → 일반몹 1:1 턴제. 시간이 흐르는 전투(턴마다 비용)
+    // 전투 칸: 칼 맞댐 연출 → 일반몹 실시간 전투
     void StartMobDuel(int stage)
     {
         if (!GetComponent<MobDuelUI>()) gameObject.AddComponent<MobDuelUI>();
         Run.stage = stage;
-        Mob = new MobDuel(CombatBalance.Instance.mobDuel, Run.time,
-            OwnsBoardItem(BoardShopItem.SunStrike), OwnsBoardItem(BoardShopItem.Veil), RelicReduction);
+        Mob = null; // 실시간 전투는 연출이 끝난 뒤 시작한다
         SetState(GameState.MobIntro);
         if (MobIntroPresentationRequested == null) CompleteMobIntro();
         else MobIntroPresentationRequested.Invoke();
@@ -284,7 +284,7 @@ public class GameFlow : MonoBehaviour
     {
         if (State != GameState.MobIntro) return;
         SetState(GameState.MobDuel);
-        ResolveMob();
+        StartActionEncounter(false);
     }
 
     public void MobAttack() => MobAct(() => Mob.Attack(UnityEngine.Random.Range(0, 16)));
@@ -331,23 +331,31 @@ public class GameFlow : MonoBehaviour
         else if (Mob.Outcome == DuelOutcome.Defeat) Die();
     }
 
-    // 19시 관문: 턴제 2:1 결전. 이 결전은 턴마다 시간이 줄지 않는다
+    // 19시 관문: 실시간 결전
     void StartServantDuel(int stage)
     {
-        if (!GetComponent<ServantDuelUI>()) gameObject.AddComponent<ServantDuelUI>();
         Run.stage = stage;
         Run.clockHeld = true;
         while (Persistent.bossEncounters.Count <= BossIndex) Persistent.bossEncounters.Add(0);
         Persistent.bossEncounters[BossIndex]++;
 
-        var duelStats = CombatBalance.Instance.servantDuel;
         if (Board.Grade == GateGrade.Advantage) Run.time.Add(TimeStats.gateAdvantageTime);
-        Duel = new ServantDuel(duelStats, Run.time, 0, 0,
-            OwnsBoardItem(BoardShopItem.SunStrike), OwnsBoardItem(BoardShopItem.Veil), RelicReduction);
         SetState(GameState.Duel);
         BossEntered?.Invoke();
-        if (Board.Grade == GateGrade.Penalty) Duel.ServantsTurn(UnityEngine.Random.value);
-        if (!QueueDuelBeats(Duel.LastBeats)) ResolveDuel();
+        StartActionEncounter(true);
+    }
+
+    void StartActionEncounter(bool boss)
+    {
+        actionEncounter = ActionEncounter.Open(boss, Run.time, won =>
+        {
+            actionEncounter = null;
+            if (!won) Die();
+            else if (boss) WinBossStage();
+            else FinishEncounter();
+        }, OwnsBoardItem(BoardShopItem.SunStrike), OwnsBoardItem(BoardShopItem.Veil),
+            RelicReduction, boss && Board.Grade == GateGrade.Penalty);
+        actionEncounter.transform.SetParent(transform, false);
     }
 
     public void DuelAttack(DuelTarget target) =>
@@ -455,6 +463,11 @@ public class GameFlow : MonoBehaviour
     // 디버그: 지금 전투를 바로 이긴다
     public void DebugWinEncounter()
     {
+        if (actionEncounter)
+        {
+            actionEncounter.Finish(true);
+            return;
+        }
         if (State == GameState.MobDuel && Mob != null)
         {
             Mob.DebugDefeat();

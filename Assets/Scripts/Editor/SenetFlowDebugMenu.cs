@@ -23,7 +23,7 @@ static class SenetFlowDebugMenu
     [MenuItem(Root + "3 상점까지 진행")]
     static void AdvanceToShop() => Advance(GameState.BoardShop);
 
-    [MenuItem(Root + "4 상점에서 스킬북 2종 구매")]
+    [MenuItem(Root + "세부 점검/상점에서 스킬북 2종 구매")]
     static void BuyBooks()
     {
         var flow = Flow;
@@ -35,14 +35,6 @@ static class SenetFlowDebugMenu
 
     [MenuItem(Root + "5 결전까지 진행")]
     static void AdvanceToDuel() => Advance(GameState.Duel);
-
-    [MenuItem(Root + "6 결전 한 턴 (기본 공격)")]
-    static void DuelTurn()
-    {
-        var flow = Flow;
-        if (!flow || flow.Duel == null) return;
-        flow.DuelAttack(flow.Duel.CanTarget(DuelTarget.Flowing) ? DuelTarget.Flowing : DuelTarget.Dry);
-    }
 
     [MenuItem(Root + "9 시간패 한 턴 (연출 포함)")]
     static void PlayOneTurn()
@@ -124,7 +116,7 @@ static class SenetFlowDebugMenu
     static void AdvanceToMob() => Advance(GameState.MobIntro);
 
     // 카메라 캡처는 OnGUI를 빼므로 게임 화면 전체를 저장한다
-    [MenuItem(Root + "7 화면 저장 (Docs/QA/screens)")]
+    [MenuItem(Root + "세부 점검/화면 저장 (Docs/QA/screens)")]
     static void Capture()
     {
         if (!Application.isPlaying) return;

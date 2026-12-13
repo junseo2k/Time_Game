@@ -477,7 +477,7 @@ public class SenetBoardTests
             Assert.That(board.Position, Is.EqualTo(2));
             Assert.That(flow.State, Is.EqualTo(GameState.Duel));
             Assert.That(board.FloodLevel, Is.GreaterThan(0));
-            Assert.That(flow.Duel.Moon, Is.Zero);
+            Assert.That(go.GetComponentInChildren<ActionEncounter>(), Is.Not.Null);
             Assert.That(board.Cards.DeckCount, Is.EqualTo(33));
             Assert.That(board.Turns, Is.EqualTo(1));
             Assert.That(board.HasRemainingMove, Is.False);
