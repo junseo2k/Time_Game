@@ -15,6 +15,7 @@ public class CombatBalance : ScriptableObject
         [Tooltip("판 시작 시간(분)")] [Min(0)] public int startTime = 5;
         [Tooltip("시작 어드밴티지 '시간'의 추가 시간(분)")] [Min(0)] public int advantageTime = 20;
         [Tooltip("시간패 턴을 끝낼 때 쓰는 시간(분)")] [Min(0)] public int moveCost = 1;
+        [Tooltip("시간패 득점 1점당 획득하는 시간(분)")] [Min(0)] public int cardTimePerPoint = 2;
         [Min(0)] public int shardTime = 3;
         [Tooltip("퍼즐 칸 정화로 돌아오는 시간(분)")] [Min(0)] public int puzzleTime = 5;
         [Min(1)] public int skillBookPrice = 10;
@@ -66,6 +67,8 @@ public class CombatBalance : ScriptableObject
         [Min(0)] public int veilCost = 2;
         [Tooltip("시간 0으로 이겼을 때 돌려받는 시간(분)")] [Min(0)] public int lastMinuteRefund = 1;
     }
+
+    [Min(1)] public int playerHealth = 20;
 
     [Header("세네트 판 — 시간 경제")]
     public SenetTimeStats senetTime = new();

@@ -12,6 +12,16 @@ public class RunState
 
     // 세네트 판 시간 경제 (SenetBoardBossDesign 2~4절)
     public TimeWallet time;
+    public int MaxHealth { get; }
+    public int Health { get; private set; }
+
+    public RunState(int maxHealth = 20)
+    {
+        MaxHealth = Math.Max(1, maxHealth);
+        Health = MaxHealth;
+    }
+
+    public void TakeDamage(int damage) => Health = Math.Max(0, Health - Math.Max(0, damage));
     public StartAdvantage? advantage;
     public HashSet<BoardShopItem> boardItems = new();
 }

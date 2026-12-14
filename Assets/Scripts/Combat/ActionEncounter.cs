@@ -10,6 +10,13 @@ public sealed class ActionEncounter : MonoBehaviour
     const float ComboWindow = 0.35f;
     const float Reach = 52f;
     const float WalkSpeed = 175f;
+    const float UnfoldDuration = 0.90f;
+    const float AirHoldDuration = 0.24f;
+    const float FallDuration = 0.18f;
+    const float EntryDuration = UnfoldDuration + AirHoldDuration + FallDuration;
+    const float LandingFxDuration = 0.32f;
+    const float FoldDuration = 0.68f;
+    const float PawnFallDuration = 0.16f;
     static readonly Rect Arena = new(38, 70, 724, 320);
     static readonly Color Water = new(0.36f, 0.8f, 1f);
     static readonly Color Dry = new(1f, 0.64f, 0.32f);
@@ -20,7 +27,7 @@ public sealed class ActionEncounter : MonoBehaviour
         public Vector2 aim;
         public int hp, maxHp, damage;
         public float cooldown, warning, hurt, strike;
-        public bool servant, dry, secondBranch;
+        public bool servant, dry, secondBranch, hasAttacked;
         public string sprite;
     }
 
@@ -29,7 +36,16 @@ public sealed class ActionEncounter : MonoBehaviour
     float heroHurt;
     GameObject[] suspendedRoots;
     Enemy primary, echo;
-    TimeWallet time;
+    RunState run;
+    GameFlow boardFlow;
+    float entryElapsed = EntryDuration;
+    float landingFxRemaining;
+    float returnElapsed = -1f;
+    public float PawnReturnLift => returnElapsed < 0f ? 1f :
+        1f - Mathf.Pow(Mathf.Clamp01((returnElapsed - FoldDuration) / PawnFallDuration), 2f);
+    Vector2 landingFeet;
+    static readonly Vector2 MobFeetOffset = new(0f, 27f);
+    float firstBossWarning = 0.83f;
     Action<bool> completed;
     AudioSource audioSource;
     float attack, dodge, freeze, impact, elapsed;
@@ -42,24 +58,37 @@ public sealed class ActionEncounter : MonoBehaviour
     bool queuedAttack;
     int ContactFrame => ContactFrames[comboStep];
     Texture2D attackArt;
+    Texture2D arenaGround;
     float AttackDuration => Mathf.Max((ContactFrame + 1) / AttackFps, OnGuiArt.FrameCount(attackArt) / AttackFps);
 
-    public static ActionEncounter Open(bool boss, TimeWallet time, Action<bool> completed,
-        bool sunStrike = false, bool veil = false, int reduction = 0, bool penalty = false)
+    public static ActionEncounter Open(bool boss, RunState run, Action<bool> completed,
+        bool sunStrike = false, bool veil = false, int reduction = 0, GameFlow boardFlow = null)
     {
         var encounter = new GameObject(boss ? "19시 실시간 결전" : "잡몹 실시간 전투").AddComponent<ActionEncounter>();
         encounter.boss = boss;
         encounter.practice = completed == null;
-        encounter.time = time;
+        encounter.run = run;
+        encounter.boardFlow = boardFlow;
+        if (boardFlow && Application.isPlaying) encounter.entryElapsed = 0f;
         encounter.completed = completed;
         encounter.sunStrike = sunStrike;
         encounter.veil = veil;
         encounter.reduction = reduction;
+        if (!boss && !encounter.practice)
+            encounter.arenaGround = OnGuiArt.Strip("tile_ground_ch1");
         encounter.audioSource = encounter.gameObject.AddComponent<AudioSource>();
         encounter.ResetPositions(Reach - 1f);
-        if (penalty) encounter.primary.cooldown = 0f;
+        if (boss && run != null)
+        {
+            int minutes = run.time.Minutes;
+            encounter.firstBossWarning = FirstBossWarningFor(minutes);
+            if (minutes == 0) encounter.primary.cooldown = 0f;
+        }
         return encounter;
     }
+
+    public static float FirstBossWarningFor(int minutes) =>
+        minutes <= 0 ? 0.55f : 0.83f + Mathf.Min(minutes, 20) * 0.025f;
 
     public void IsolatePractice(GameObject[] roots)
     {
@@ -101,7 +130,29 @@ public sealed class ActionEncounter : MonoBehaviour
     void Update()
     {
         var keys = Keyboard.current;
-        if (finished || keys == null || TimeControl.IsStopped) return;
+        if (finished || TimeControl.IsStopped) return;
+        if (returnElapsed >= 0f)
+        {
+            returnElapsed += Time.unscaledDeltaTime;
+            if (returnElapsed >= FoldDuration + PawnFallDuration)
+            {
+                SoundPlayer.Play("sfx_footstep_0");
+                Complete(true);
+            }
+            return;
+        }
+        landingFxRemaining = Mathf.Max(0f, landingFxRemaining - Time.unscaledDeltaTime);
+        if (entryElapsed < EntryDuration)
+        {
+            entryElapsed = Mathf.Min(EntryDuration, entryElapsed + Time.unscaledDeltaTime);
+            if (entryElapsed < EntryDuration) return;
+
+            landingFeet = primary.position + MobFeetOffset;
+            landingFxRemaining = LandingFxDuration;
+            SoundPlayer.Play("sfx_footstep_0", pitchMultiplier: 0.8f);
+            boardFlow.CompleteMobIntro();
+        }
+        if (keys == null) return;
         if (practice)
         {
             if (keys.digit1Key.wasPressedThisFrame) ResetPositions(Reach - 1f);
@@ -111,7 +162,7 @@ public sealed class ActionEncounter : MonoBehaviour
             if (keys.f8Key.wasPressedThisFrame) { Close(); return; }
         }
 
-        if (!practice && time.Minutes <= 0) { Finish(false); return; }
+        if (!practice && run.Health <= 0) { Finish(false); return; }
         float dt = Time.deltaTime;
         if (freeze > 0f)
         {
@@ -139,12 +190,16 @@ public sealed class ActionEncounter : MonoBehaviour
             {
                 if (attackPressed)
                     Swing(false);
-                else if (sunStrike && keys.kKey.wasPressedThisFrame &&
-                    time.Minutes > SkillCost && time.TrySpend(SkillCost))
+                else if (sunStrike && keys.kKey.wasPressedThisFrame)
+                {
+                    sunStrike = false;
                     Swing(true);
-                else if (veil && !guarded && keys.lKey.wasPressedThisFrame &&
-                    time.Minutes > VeilCost && time.TrySpend(VeilCost))
+                }
+                else if (veil && keys.lKey.wasPressedThisFrame)
+                {
+                    veil = false;
                     guarded = true;
+                }
             }
             if (attack < 0f)
                 hero = Clamp(hero + (dodge > 0f ? facing * WalkSpeed * 2.8f : move * WalkSpeed) * dt);
@@ -183,8 +238,6 @@ public sealed class ActionEncounter : MonoBehaviour
         }
     }
 
-    int SkillCost => boss ? CombatBalance.Instance.servantDuel.sunStrikeCost : CombatBalance.Instance.mobDuel.sunStrikeCost;
-    int VeilCost => boss ? CombatBalance.Instance.servantDuel.veilCost : CombatBalance.Instance.mobDuel.veilCost;
     static int Axis(bool positive, bool negative) => (positive ? 1 : 0) - (negative ? 1 : 0);
     static Vector2 Clamp(Vector2 p) => new(Mathf.Clamp(p.x, Arena.xMin + 22, Arena.xMax - 22),
         Mathf.Clamp(p.y, Arena.yMin + 28, Arena.yMax - 20));
@@ -266,11 +319,11 @@ public sealed class ActionEncounter : MonoBehaviour
                 if (guarded) guarded = false;
                 else
                 {
-                    time.Lose(Mathf.Max(0, enemy.damage - (boss ? reduction : 0)));
+                    run.TakeDamage(enemy.damage - (boss ? reduction : 0));
                     heroHurt = 0.16f;
                     Play("sfx_player_hurt");
                 }
-                if (time.Minutes == 0) Finish(false);
+                if (run.Health == 0) Finish(false);
             }
             if (enemy.servant) enemy.position = Clamp(enemy.position + aim * 62f);
             enemy.cooldown = enemy.servant ? 1.35f : 0.85f;
@@ -285,7 +338,9 @@ public sealed class ActionEncounter : MonoBehaviour
             var aim = offset.sqrMagnitude > 1f ? offset.normalized : Vector2.left;
             enemy.secondBranch = enemy.servant && UnityEngine.Random.value < 0.5f;
             enemy.aim = enemy.secondBranch ? Rotated(aim, -38f) : aim;
-            enemy.warning = enemy.servant ? 0.83f : 0.54f;
+            enemy.warning = enemy == primary && boss && !enemy.hasAttacked
+                ? firstBossWarning : enemy.servant ? 0.83f : 0.54f;
+            enemy.hasAttacked = true;
         }
     }
 
@@ -315,7 +370,18 @@ public sealed class ActionEncounter : MonoBehaviour
 
     public void Finish(bool won)
     {
-        if (finished) return;
+        if (finished || returnElapsed >= 0f) return;
+        if (won && boardFlow && Application.isPlaying)
+        {
+            returnElapsed = 0f;
+            boardFlow.BeginMobReturn();
+            return;
+        }
+        Complete(won);
+    }
+
+    void Complete(bool won)
+    {
         Close();
         completed?.Invoke(won);
     }
@@ -331,21 +397,28 @@ public sealed class ActionEncounter : MonoBehaviour
     {
         if (finished || primary == null) return;
         int oldDepth = GUI.depth;
-        GUI.depth = -20;
+        GUI.depth = -30;
         OnGuiArt.UsePixelFont();
+        if (returnElapsed >= 0f)
+        {
+            using (new OnGuiArt.FitScope(800, 450, 1f)) DrawReturn();
+            GUI.depth = oldDepth;
+            return;
+        }
+        if (entryElapsed < EntryDuration)
+        {
+            using (new OnGuiArt.FitScope(800, 450, 1f)) DrawEntry();
+            GUI.depth = oldDepth;
+            return;
+        }
         OnGuiArt.DrawColor(new Rect(0, 0, Screen.width, Screen.height), new Color(0.055f, 0.07f, 0.09f));
         using (new OnGuiArt.FitScope(800, 450, 1f))
         {
-            OnGuiArt.DrawColor(Arena, new Color(0.12f, 0.18f, 0.21f));
+            DrawArenaScene();
             GUI.Label(new Rect(38, 20, 724, 30), practice ?
                 "기본 1타 연습  |  명중 " + hits + "   헛스윙 " + misses :
-                (boss ? "19시 시종" : CombatBalance.Instance.mobDuel.displayName) + "  |  남은 시간 " + time.Minutes + "분");
-            DrawWarning(primary);
-            DrawWarning(echo);
-            DrawEnemy(primary);
-            DrawEnemy(echo);
-            DrawHero();
-            if (impact > 0f) DrawImpact();
+                (boss ? "19시 시종" : CombatBalance.Instance.mobDuel.displayName) + $"  |  체력 {run.Health}/{run.MaxHealth}" +
+                (boss ? $"   ·   보유 시간 {run.time.Minutes}분" : ""));
             if (practice)
             {
                 GUI.Label(new Rect(38, 398, 724, 24), "J 공격   1 사거리 끝   4 밀착   2 헛스윙   3 연출 켜기/끄기   F8 닫기");
@@ -355,6 +428,158 @@ public sealed class ActionEncounter : MonoBehaviour
                 (sunStrike ? "   K 태양 일격" : "") + (veil ? "   L 장막" : ""));
         }
         GUI.depth = oldDepth;
+    }
+
+    void DrawArenaScene()
+    {
+        var previous = GUI.matrix;
+        float landingAge = LandingFxDuration - landingFxRemaining;
+        if (landingFxRemaining > 0f && landingAge < 0.12f)
+        {
+            float strength = 1f - landingAge / 0.12f;
+            var offset = new Vector3(Mathf.Sin(landingAge * 140f), Mathf.Cos(landingAge * 110f), 0f);
+            GUI.matrix = previous * Matrix4x4.Translate(offset * (2.5f * strength));
+        }
+
+        DrawArenaFloor(Arena);
+        DrawWarning(primary);
+        DrawWarning(echo);
+        DrawEnemy(primary);
+        DrawEnemy(echo);
+        DrawHero();
+        if (impact > 0f) DrawImpact();
+        if (landingFxRemaining > 0f) DrawLandingDust(landingAge / LandingFxDuration);
+        GUI.matrix = previous;
+    }
+
+    void DrawLandingDust(float progress)
+    {
+        float spread = Mathf.Lerp(0.25f, 1f, progress);
+        for (int i = 0; i < 10; i++)
+        {
+            int side = i % 2 == 0 ? -1 : 1;
+            float travel = (8f + i * 2.4f) * spread;
+            float rise = (6f + i % 3 * 4f) * Mathf.Sin(progress * Mathf.PI);
+            float size = Mathf.Lerp(5f, 2f, progress);
+            OnGuiArt.DrawColor(new Rect(landingFeet.x + side * travel - size / 2f,
+                landingFeet.y - rise - size / 2f, size, size),
+                new Color(0.76f, 0.69f, 0.56f, 0.8f * (1f - progress)));
+        }
+    }
+
+    void DrawEntry()
+    {
+        float t = 0.78f * Mathf.Clamp01(entryElapsed / UnfoldDuration);
+        var anchor = BoardAnchor();
+        float focus = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.52f, t));
+        float opening = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.78f, t));
+        float fade = Mathf.InverseLerp(0.38f, 0.78f, t);
+        OnGuiArt.DrawColor(new Rect(0, 0, 800, 450), new Color(0.055f, 0.07f, 0.09f, fade));
+        DrawFoldedArena(anchor, focus, t);
+
+        var feet = Vector2.Lerp(anchor, primary.position + MobFeetOffset, focus);
+        float lift = 44f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.18f, t));
+        float fall = Mathf.Clamp01((entryElapsed - UnfoldDuration - AirHoldDuration) / FallDuration);
+        OnGuiArt.DrawColor(new Rect(feet.x - 16f * opening, feet.y - 2f, 32f * opening, 4f),
+            new Color(0f, 0f, 0f, Mathf.Lerp(0.20f, 0.46f, fall) * opening * (1f - fall)));
+        feet.y -= lift * (1f - fall * fall);
+        float scale = Mathf.Lerp(0.55f, 108f / 48f, focus);
+        var art = OnGuiArt.Strip(primary.sprite);
+        if (art) OnGuiArt.DrawFrame(OnGuiArt.FeetRect(art, feet, scale, 44), art, 0);
+        var previous = GUI.color;
+        GUI.color = new Color(1, 1, 1, opening);
+        DrawHero();
+        GUI.color = previous;
+    }
+
+    Vector2 BoardAnchor() => boardFlow.MobEntryScreenPoint == Vector2.zero ? Arena.center :
+        GUIUtility.ScreenToGUIPoint(boardFlow.MobEntryScreenPoint);
+
+    void DrawReturn()
+    {
+        if (returnElapsed >= FoldDuration) return;
+        float t = 0.78f * (1f - returnElapsed / FoldDuration);
+        float focus = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.52f, t));
+        float fade = Mathf.InverseLerp(0.12f, 0.78f, t);
+        OnGuiArt.DrawColor(new Rect(0, 0, 800, 450), new Color(0.055f, 0.07f, 0.09f, fade));
+        var anchor = BoardAnchor();
+        DrawFoldedArena(anchor, focus, t);
+
+        var previousMatrix = GUI.matrix;
+        var previousColor = GUI.color;
+        var destination = Vector2.Lerp(anchor, hero, focus);
+        float scale = Mathf.Lerp(0.1f, 1f, focus);
+        GUI.matrix = previousMatrix * Matrix4x4.Translate(destination) *
+            Matrix4x4.Scale(new Vector3(scale, scale, 1f)) * Matrix4x4.Translate(-hero);
+        GUI.color = new Color(1f, 1f, 1f, focus);
+        DrawHero();
+        GUI.color = previousColor;
+        GUI.matrix = previousMatrix;
+    }
+
+    void DrawFoldedArena(Vector2 anchor, float focus, float progress)
+    {
+        if (progress >= 0.78f)
+        {
+            DrawArenaFloor(Arena);
+            return;
+        }
+
+        const float centerWidth = 44f;
+        var center = Vector2.Lerp(anchor, Arena.center, focus);
+        float scale = Mathf.Lerp(0.065f, 1f, focus);
+        var spine = new Rect(Arena.center.x - centerWidth / 2f, Arena.y, centerWidth, Arena.height);
+        var previous = GUI.matrix;
+        var framing = Matrix4x4.Translate(center) * Matrix4x4.Scale(new Vector3(scale, scale, 1f)) *
+            Matrix4x4.Translate(-Arena.center);
+        GUI.matrix = previous * framing;
+        DrawArenaFloor(spine);
+
+        var left = Rect.MinMaxRect(Arena.xMin, Arena.yMin, spine.xMin, Arena.yMax);
+        var right = Rect.MinMaxRect(spine.xMax, Arena.yMin, Arena.xMax, Arena.yMax);
+        DrawArenaWing(left, spine.xMin, -1f, Mathf.InverseLerp(0.22f, 0.70f, progress));
+        DrawArenaWing(right, spine.xMax, 1f, Mathf.InverseLerp(0.29f, 0.78f, progress));
+        GUI.matrix = previous;
+    }
+
+    void DrawArenaWing(Rect panel, float hinge, float side, float progress)
+    {
+        float angle = Mathf.Lerp(88f, 0f, Mathf.SmoothStep(0f, 1f, progress)) * Mathf.Deg2Rad;
+        float raised = Mathf.Sin(angle);
+        var projection = Matrix4x4.identity;
+        projection.m00 = Mathf.Cos(angle);
+        // 양쪽 바깥 모서리는 올라가 있고, 접힌 면이 내려앉을 때 바닥과 같은 높이가 된다.
+        projection.m10 = -side * raised * 0.33f;
+        var previous = GUI.matrix;
+        var pivot = new Vector3(hinge, panel.center.y, 0f);
+        GUI.matrix = previous * Matrix4x4.Translate(pivot) * projection * Matrix4x4.Translate(-pivot);
+        DrawArenaFloor(panel);
+        OnGuiArt.DrawColor(panel, new Color(0.04f, 0.08f, 0.13f, 0.48f * raised));
+        float rim = side < 0f ? panel.xMin : panel.xMax - 4f;
+        OnGuiArt.DrawColor(new Rect(rim, panel.y, 4f, panel.height),
+            new Color(0.65f, 0.80f, 0.87f, raised));
+        GUI.matrix = previous;
+    }
+
+    void DrawArenaFloor(Rect rect)
+    {
+        OnGuiArt.DrawColor(rect, new Color(0.12f, 0.18f, 0.21f));
+        if (!arenaGround) return;
+
+        const float tile = 48f;
+        // 모든 면이 같은 타일 좌표를 써서 경첩이 펴져도 무늬가 이어진다.
+        float left = Arena.x + Mathf.Floor((rect.xMin - Arena.x) / tile) * tile;
+        for (float y = Arena.y; y < rect.yMax; y += tile)
+        for (float x = left; x < rect.xMax; x += tile)
+        {
+            float xMin = Mathf.Max(x, rect.xMin);
+            float yMin = Mathf.Max(y, rect.yMin);
+            var piece = Rect.MinMaxRect(xMin, yMin, Mathf.Min(x + tile, rect.xMax), Mathf.Min(y + tile, rect.yMax));
+            GUI.DrawTextureWithTexCoords(piece, arenaGround,
+                new Rect((piece.xMin - x) / tile, 1f - (piece.yMax - y) / tile, piece.width / tile, piece.height / tile));
+        }
+        OnGuiArt.DrawColor(rect, new Color(0.06f, 0.11f, 0.16f, 0.30f));
+        OnGuiArt.DrawColor(new Rect(rect.x, rect.yMax - 3f, rect.width, 3f), new Color(0.43f, 0.53f, 0.60f));
     }
 
     void DrawHero()

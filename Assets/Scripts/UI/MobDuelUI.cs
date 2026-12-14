@@ -62,13 +62,11 @@ public sealed class MobDuelUI : MonoBehaviour
     {
         if (!flow) flow = GetComponent<GameFlow>();
         beats ??= new DuelBeatPlayer(flow);
-        flow.MobIntroPresentationRequested += StartIntro;
         flow.AnimateDuelBeats = true;
     }
 
     void OnDisable()
     {
-        flow.MobIntroPresentationRequested -= StartIntro;
         flow.AnimateDuelBeats = false;
     }
 
@@ -150,7 +148,7 @@ public sealed class MobDuelUI : MonoBehaviour
     void OnGUI()
     {
         OnGuiArt.UsePixelFont();
-        if (flow.State != GameState.MobIntro && flow.State != GameState.MobDuel) return;
+        if (flow.State != GameState.MobDuel || flow.Mob == null) return;
         int previousDepth = GUI.depth;
         GUI.depth = -20;
         var full = new Rect(0, 0, Screen.width, Screen.height);

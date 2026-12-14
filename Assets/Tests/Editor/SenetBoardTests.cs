@@ -42,6 +42,7 @@ public class SenetBoardTests
             Assert.That(flow.State, Is.EqualTo(GameState.MobDuel));
             int before = time.Minutes;
             int deckBefore = board.Cards.DeckCount;
+            flow.Run.TakeDamage(2);
 
             flow.DebugWinEncounter();
             flow.DebugWinEncounter();
@@ -49,15 +50,17 @@ public class SenetBoardTests
             Assert.That(flow.State, Is.EqualTo(GameState.Board));
             Assert.That(flow.Mob, Is.Null);
             Assert.That(time.Minutes, Is.EqualTo(before));
+            Assert.That(flow.Run.Health, Is.EqualTo(flow.Run.MaxHealth - 2));
             Assert.That(board.Cards.DeckCount, Is.EqualTo(deckBefore));
             Assert.That(board.Position, Is.EqualTo(1));
+            Assert.That(board.CellAt(1), Is.EqualTo(SenetCell.Empty));
             Assert.That(board.Encounter, Is.Null);
         }
         finally { Object.DestroyImmediate(go); }
     }
 
     [Test]
-    public void WinningWithNoTimeLeftEndsTheRunOnTheBoard()
+    public void ZeroTimeDoesNotEndTheRunAndAllowsBossEntry()
     {
         var go = new GameObject("SenetOutOfTime");
         try
@@ -75,7 +78,13 @@ public class SenetBoardTests
 
             flow.DebugWinEncounter();
 
-            Assert.That(flow.State, Is.EqualTo(GameState.Dead));
+            Assert.That(flow.State, Is.EqualTo(GameState.Board));
+            Assert.That(board.AdvanceTurn(1), Is.EqualTo(SenetCell.Boss));
+            typeof(GameFlow).GetMethod("BeginBoardEncounter", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(flow, null);
+            Assert.That(flow.State, Is.EqualTo(GameState.Duel));
+            Assert.That(time.Minutes, Is.Zero);
+            Assert.That(ActionEncounter.FirstBossWarningFor(0), Is.LessThan(ActionEncounter.FirstBossWarningFor(1)));
         }
         finally { Object.DestroyImmediate(go); }
     }
@@ -314,7 +323,7 @@ public class SenetBoardTests
     }
 
     [Test]
-    public void ThreeCellMovePausesAtShopAndCombatWithoutPayingTwice()
+    public void ThreeCellMovePausesAtShopAndPassesCombatWithoutPayingTwice()
     {
         var stats = QuietStats();
         stats.shopCell = 2;
@@ -330,11 +339,7 @@ public class SenetBoardTests
 
         board.CloseShop();
         board.ResumeMove();
-        Assert.That(board.Position, Is.EqualTo(2));
-        Assert.That(board.Encounter, Is.EqualTo(SenetCell.Combat));
-        Assert.That(board.HasRemainingMove, Is.True);
-        board.CompleteEncounter();
-        board.ResumeMove();
+        Assert.That(board.Position, Is.EqualTo(3));
         Assert.That(board.Encounter, Is.EqualTo(SenetCell.Boss));
         Assert.That(board.HasRemainingMove, Is.False);
         Assert.That(board.Turns, Is.EqualTo(1));
@@ -436,9 +441,12 @@ public class SenetBoardTests
 
             Assert.That(flow.BoardCardMotion, Is.Null);
             Assert.That(board.Turns, Is.Zero);
+            int timeBefore = board.Time.Minutes;
+            int points = board.Cards.Points;
             flow.FinishBoardTurn();
             flow.FinishBoardTurn();
             Assert.That(board.Turns, Is.EqualTo(1));
+            Assert.That(board.Time.Minutes, Is.EqualTo(timeBefore + points * CombatBalance.Instance.senetTime.cardTimePerPoint - 1));
             Assert.That(board.Cards.DeckCount, Is.EqualTo(29));
         }
         finally { Object.DestroyImmediate(go); }
@@ -456,7 +464,7 @@ public class SenetBoardTests
     }
 
     [Test]
-    public void FirstStepCombatResumesAtGateThroughGameFlow()
+    public void PassingCombatEntersGateDirectlyThroughGameFlow()
     {
         var go = new GameObject("CardMoveCombatGate");
         try
@@ -471,8 +479,6 @@ public class SenetBoardTests
             board.AdvanceTurn(2);
             typeof(GameFlow).GetMethod("BeginBoardEncounter", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(flow, null);
-
-            flow.DebugWinEncounter();
 
             Assert.That(board.Position, Is.EqualTo(2));
             Assert.That(flow.State, Is.EqualTo(GameState.Duel));

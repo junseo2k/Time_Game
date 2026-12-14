@@ -288,7 +288,8 @@ public sealed class SenetBoardUI : MonoBehaviour
     void OnGUI()
     {
         OnGuiArt.UsePixelFont();
-        bool boardVisible = (flow.State == GameState.Board || flow.State == GameState.BoardShop) && flow.Board != null;
+        bool mobTransition = flow.State is GameState.MobIntro or GameState.MobReturn;
+        bool boardVisible = (flow.State == GameState.Board || flow.State == GameState.BoardShop || mobTransition) && flow.Board != null;
         if (flow.State != GameState.BoardConfigurationError && flow.State != GameState.AdvantageSelect && !boardVisible) return;
 
         int previousDepth = GUI.depth;
@@ -309,7 +310,10 @@ public sealed class SenetBoardUI : MonoBehaviour
         {
             if (cellNumber == null) LoadArt();
             using var fit = new OnGuiArt.FitScope(LayoutWidth, LayoutHeight, flow.BoardViewportFill);
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && !mobTransition;
             DrawBoardAndCards(flow.Board);
+            GUI.enabled = wasEnabled;
             if (flow.State == GameState.BoardShop) DrawShop();
         }
         GUI.depth = previousDepth;
@@ -353,7 +357,7 @@ public sealed class SenetBoardUI : MonoBehaviour
         float y = area.y + 44f;
 
         GUI.Label(new Rect(x, area.y, viewportWidth, 22),
-            $"밤길 {Mathf.Clamp(shownPosition, 0, board.Count - 1) + 1}/{board.Count}칸   |   남은 시간 {board.Time.Minutes}/{board.Time.Cap}분   |   턴 {board.Turns}/{CombatBalance.Instance.senetTime.gateTurnLimit}");
+            $"밤길 {Mathf.Clamp(shownPosition, 0, board.Count - 1) + 1}/{board.Count}칸   |   시간 {board.Time.Minutes}/{board.Time.Cap}분   |   체력 {flow.Run.Health}/{flow.Run.MaxHealth}   |   턴 {board.Turns}/{CombatBalance.Instance.senetTime.gateTurnLimit}");
         GUI.Label(new Rect(x, area.y + 20, viewportWidth, 22),
             $"수위 {ShownFloodLevel()}칸" + (board.Absorbing ? $"   |   흐르는 시종이 흡수한 물 {ShownAbsorbed(board)}" : ""));
 
@@ -396,6 +400,12 @@ public sealed class SenetBoardUI : MonoBehaviour
             float light = Mathf.Lerp(0.68f, 1f, i / (float)Mathf.Max(1, board.Count - 1));
             GUI.color = new Color(light, light, light, 1f);
             DrawCell(r, ShownCell(board, i), scale);
+            if (board.CellAt(i) == SenetCell.Combat && (board.Encounter != SenetCell.Combat || i != board.Position || flow.State == GameState.Board))
+            {
+                var enemy = OnGuiArt.Strip("enemy_sentinel_idle_w");
+                if (enemy)
+                    OnGuiArt.DrawFrame(OnGuiArt.FeetRect(enemy, new Vector2(r.center.x, r.yMax - 2f), 0.55f, 44), enemy, 0);
+            }
             GUI.color = previous;
             float flood = FloodAlpha(i);
             if (flood > 0f) DrawFlood(new Rect(r.x, r.y, r.width, r.height + side.height), flood);
@@ -417,14 +427,21 @@ public sealed class SenetBoardUI : MonoBehaviour
             int to = Mathf.Min(from + 1, board.Count - 1);
             float t = walking - from;
             var rect = new Rect(Vector2.Lerp(rects[from].position, rects[to].position, t), rects[from].size);
+            if (to == board.Position && board.Encounter == SenetCell.Combat)
+                rect.y -= PawnSuspension * Mathf.SmoothStep(0f, 1f, t);
             DrawPawn(rect, east[to], scale, true);
         }
         else
         {
             int at = Mathf.Clamp(shownPosition, 0, board.Count - 1);
-            DrawPawn(rects[at], east[at], scale, false);
+            var rect = rects[at];
+            if (board.Encounter == SenetCell.Combat)
+                rect.y -= PawnSuspension * (flow.State == GameState.MobReturn ? flow.MobPawnReturnLift : 1f);
+            DrawPawn(rect, east[at], scale, false);
         }
         DrawAbsorbStream(rects, scale);
+        var encounterCell = rects[board.Position];
+        flow.MobEntryScreenPoint = GUIUtility.GUIToScreenPoint(new Vector2(encounterCell.center.x, encounterCell.yMax - 2f));
 
         GUI.EndScrollView();
     }
@@ -932,8 +949,8 @@ public sealed class SenetBoardUI : MonoBehaviour
 
     static readonly (BoardShopItem item, string label)[] ShopItems =
     {
-        (BoardShopItem.SunStrike, "스킬북: 태양 일격"),
-        (BoardShopItem.Veil, "스킬북: 빛의 장막"),
+        (BoardShopItem.SunStrike, "스킬북: 태양 일격 (전투당 1회)"),
+        (BoardShopItem.Veil, "스킬북: 빛의 장막 (전투당 1회)"),
         (BoardShopItem.Relic, "유물: 받는 피해 감소")
     };
 
@@ -957,6 +974,8 @@ public sealed class SenetBoardUI : MonoBehaviour
         }
         if (GUI.Button(new Rect(panel.x + 16, panel.yMax - 48, width - 32, 34), "상점 나가기")) flow.ExitBoardShop();
     }
+
+    const float PawnSuspension = 12f;
 
     void DrawPawn(Rect cell, bool east, int scale, bool running)
     {

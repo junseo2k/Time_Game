@@ -71,7 +71,7 @@ public class SoundPlayer : MonoBehaviour
     }
 
     // maxConcurrent: 같은 소리 동시 재생 한도(0이면 기본값)
-    public static void Play(string name, int maxConcurrent = 0)
+    public static void Play(string name, int maxConcurrent = 0, float pitchMultiplier = 1f)
     {
         if (!instance) return;
         var clip = AssetLibrary.LoadClip(name);
@@ -79,10 +79,10 @@ public class SoundPlayer : MonoBehaviour
         int limit = maxConcurrent > 0 ? maxConcurrent : instance.maxSameSfx;
         instance.playing.TryGetValue(name, out int count);
         if (count >= limit) return;
-        instance.StartCoroutine(instance.PlayOne(name, clip));
+        instance.StartCoroutine(instance.PlayOne(name, clip, pitchMultiplier));
     }
 
-    IEnumerator PlayOne(string name, AudioClip clip)
+    IEnumerator PlayOne(string name, AudioClip clip, float pitchMultiplier)
     {
         playing.TryGetValue(name, out int count);
         playing[name] = count + 1;
@@ -92,7 +92,7 @@ public class SoundPlayer : MonoBehaviour
         bool ducked = Time.time < duckUntil && IsLowPriority(name);
         src.volume = masterVolume * sfxVolume * (ducked ? duckVolume : 1f);
         // 반복음 피로를 줄이려고 음높이를 조금씩 바꿈
-        src.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+        src.pitch = Mathf.Max(0.01f, pitchMultiplier * (1f + Random.Range(-pitchJitter, pitchJitter)));
         src.Play();
         yield return new WaitForSecondsRealtime(clip.length / src.pitch);
         Destroy(src);
@@ -119,12 +119,12 @@ public class SoundPlayer : MonoBehaviour
         {
             GameState.AdvantageSelect => "bgm_start",
             GameState.Board or GameState.BoardShop => "bgm_board",
-            GameState.MobIntro or GameState.MobDuel => "bgm_ch1",
+            GameState.MobIntro or GameState.MobDuel or GameState.MobReturn => "bgm_ch1",
             GameState.Cleared => "bgm_clear",
             _ => null, // 게임 오버: 페이드 아웃
         };
         if (want != currentBgm) SwitchBgm(want);
-        UpdateAmbience(flow.State == GameState.MobIntro || flow.State == GameState.MobDuel);
+        UpdateAmbience(flow.State is GameState.MobIntro or GameState.MobDuel or GameState.MobReturn);
     }
 
     // 일반 방 배경음(지하수로 동굴 울림, 2026-11-13 Sonniss). BGM과 따로 반복, 켜고 끌 때 1초 페이드

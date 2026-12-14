@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum GameState { ChapterOpening, AdvantageSelect, Board, BoardShop, BoardConfigurationError, MobIntro, MobDuel, Duel, BossVictory, Dead, Cleared }
+public enum GameState { ChapterOpening, AdvantageSelect, Board, BoardShop, BoardConfigurationError, MobIntro, MobDuel, Duel, BossVictory, Dead, Cleared, MobReturn }
 public enum StartAdvantage { Time }
 public enum BoardShopItem { SunStrike, Veil, Relic }
 public enum ChapterScene { Rebirth, FirstBossIntro, FirstBossVictory }
 
 // 한 판 흐름: 시작 특성 → 세네트 판 → 실시간 전투 칸 / 관문 결전 → 판 복귀 → 마지막 관문 통과 → 결과
-// 패배 또는 시간 0 = 게임 오버 → 다음 날 18:00 새 판
+// 전투 패배 또는 카드 고갈 → 다음 날 18:00 새 판
 public class GameFlow : MonoBehaviour
 {
     [SerializeField] SenetBoardDefinition[] senetBoards;
@@ -36,6 +36,8 @@ public class GameFlow : MonoBehaviour
     public ServantDuel Duel { get; private set; }
     public MobDuel Mob { get; private set; }
     public TimeWallet RunTime => Run.time;
+    public Vector2 MobEntryScreenPoint { get; set; }
+    public float MobPawnReturnLift => actionEncounter ? actionEncounter.PawnReturnLift : 0f;
     // 판 화면이 던지기·이동을 그리는 동안 칸 도착 처리를 미룬다. 화면이 없으면(테스트) 바로 처리
     public bool BoardMoving { get; private set; }
     public bool AnimateBoardMoves { get; set; }
@@ -75,8 +77,6 @@ public class GameFlow : MonoBehaviour
     public event Action BossDefeated;
     public event Action BossVictoryPresentationRequested;
     public event Action FirstBossClockTurned;
-    // 전투 칸 진입 연출(칼 맞댐). 받는 쪽이 끝나면 CompleteMobIntro를 부른다
-    public event Action MobIntroPresentationRequested;
 
     void Awake()
     {
@@ -87,7 +87,7 @@ public class GameFlow : MonoBehaviour
 
     void BeginRun()
     {
-        Run = new RunState { time = new TimeWallet(TimeStats.timeCap, TimeStats.startTime) };
+        Run = new RunState(CombatBalance.Instance.playerHealth) { time = new TimeWallet(TimeStats.timeCap, TimeStats.startTime) };
         Board = null;
         Duel = null;
         Mob = null;
@@ -201,7 +201,7 @@ public class GameFlow : MonoBehaviour
     public void FinishBoardTurn()
     {
         if (!CanUseBoardCards || !Board.Cards.Finish()) return;
-        Board.AdvanceTurn(Board.Cards.Points);
+        Board.AdvanceTurn(Board.Cards.Points, Board.Cards.Points * TimeStats.cardTimePerPoint);
         PresentBoardMove();
     }
 
@@ -269,22 +269,22 @@ public class GameFlow : MonoBehaviour
 
     int RelicReduction => OwnsBoardItem(BoardShopItem.Relic) ? TimeStats.relicDamageReduction : 0;
 
-    // 전투 칸: 칼 맞댐 연출 → 일반몹 실시간 전투
     void StartMobDuel(int stage)
     {
-        if (!GetComponent<MobDuelUI>()) gameObject.AddComponent<MobDuelUI>();
         Run.stage = stage;
-        Mob = null; // 실시간 전투는 연출이 끝난 뒤 시작한다
         SetState(GameState.MobIntro);
-        if (MobIntroPresentationRequested == null) CompleteMobIntro();
-        else MobIntroPresentationRequested.Invoke();
+        StartActionEncounter(false);
+        if (!Application.isPlaying) CompleteMobIntro();
     }
 
     public void CompleteMobIntro()
     {
-        if (State != GameState.MobIntro) return;
-        SetState(GameState.MobDuel);
-        StartActionEncounter(false);
+        if (State == GameState.MobIntro) SetState(GameState.MobDuel);
+    }
+
+    public void BeginMobReturn()
+    {
+        if (State == GameState.MobDuel) SetState(GameState.MobReturn);
     }
 
     public void MobAttack() => MobAct(() => Mob.Attack(UnityEngine.Random.Range(0, 16)));
@@ -339,7 +339,6 @@ public class GameFlow : MonoBehaviour
         while (Persistent.bossEncounters.Count <= BossIndex) Persistent.bossEncounters.Add(0);
         Persistent.bossEncounters[BossIndex]++;
 
-        if (Board.Grade == GateGrade.Advantage) Run.time.Add(TimeStats.gateAdvantageTime);
         SetState(GameState.Duel);
         BossEntered?.Invoke();
         StartActionEncounter(true);
@@ -347,14 +346,14 @@ public class GameFlow : MonoBehaviour
 
     void StartActionEncounter(bool boss)
     {
-        actionEncounter = ActionEncounter.Open(boss, Run.time, won =>
+        actionEncounter = ActionEncounter.Open(boss, Run, won =>
         {
             actionEncounter = null;
             if (!won) Die();
             else if (boss) WinBossStage();
             else FinishEncounter();
         }, OwnsBoardItem(BoardShopItem.SunStrike), OwnsBoardItem(BoardShopItem.Veil),
-            RelicReduction, boss && Board.Grade == GateGrade.Penalty);
+            RelicReduction, boss ? null : this);
         actionEncounter.transform.SetParent(transform, false);
     }
 
@@ -433,7 +432,6 @@ public class GameFlow : MonoBehaviour
     {
         if (State != GameState.Board || Board.Completed) return;
         if (Board.Encounter.HasValue) BeginBoardEncounter();
-        else if (Run.time.Minutes <= 0) Die();
         else if (Board.HasRemainingMove)
         {
             Board.ResumeMove();
@@ -442,7 +440,7 @@ public class GameFlow : MonoBehaviour
         else CheckBoardCardExhaustion();
     }
 
-    // 패배·시간 0 = 게임 오버
+    // 전투 패배 또는 카드 고갈 = 게임 오버
     void Die()
     {
         BoardMoving = false;

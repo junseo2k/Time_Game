@@ -37,7 +37,7 @@ static class ActionPracticeMenu
             .Where(scene => scene.isLoaded)
             .SelectMany(scene => scene.GetRootGameObjects())
             .Where(root => root.activeSelf).ToArray();
-        var practice = ActionEncounter.Open(false, new TimeWallet(60, 60), null);
+        var practice = ActionEncounter.Open(false, null, null);
         practice.IsolatePractice(roots);
     }
 }

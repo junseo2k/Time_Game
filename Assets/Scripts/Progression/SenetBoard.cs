@@ -87,7 +87,7 @@ public sealed class SenetBoard
     // 막대기 4개가 모두 같은 면
     public static bool AllSameFace(int faceMask) => faceMask == 0 || faceMask == 15;
 
-    public SenetCell? AdvanceTurn(int distance)
+    public SenetCell? AdvanceTurn(int distance, int cardTime = 0)
     {
         if (distance < 0) throw new ArgumentOutOfRangeException(nameof(distance));
         if (Completed || Encounter.HasValue || ShopPending || HasRemainingMove) return null;
@@ -95,6 +95,7 @@ public sealed class SenetBoard
         LastGain = 0;
         LastDistance = distance;
         ClearServantActions();
+        Gain(cardTime);
         Time.Lose(stats.moveCost);
         moveTarget = Position + Math.Min(LastDistance, Count - 1 - Position);
         AdvanceSegment();
@@ -155,7 +156,7 @@ public sealed class SenetBoard
                 Gain(stats.puzzleTime);
                 cells[Position] = SenetCell.Empty;
                 break;
-            case SenetCell.Combat:
+            case SenetCell.Combat when Position == moveTarget:
                 Encounter = SenetCell.Combat;
                 break;
         }
@@ -209,6 +210,7 @@ public sealed class SenetBoard
     {
         if (!Encounter.HasValue) return;
         Completed = Encounter == SenetCell.Boss;
+        if (Encounter == SenetCell.Combat) cells[Position] = SenetCell.Empty;
         Encounter = null;
     }
 }
